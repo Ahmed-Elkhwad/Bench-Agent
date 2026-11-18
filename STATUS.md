@@ -48,8 +48,12 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   + `Bench`. Spec Task 0 added to `docs/specs/week2.md`; guide Part 2b has the Codex prompt. Task B now also
   implements `set_output`.
 - [x] Owner + Claude: D-008…D-011 all accepted 2026-11-18 (guide Part 2).
-- [ ] Codex Task 0: role split refactor (no behaviour change). Branch `week2-task-0`. ← next step
-- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction.
+- [ ] Codex Task 0: role split refactor (no behaviour change). PR #4 (`week2-task-0`), reviewed by Claude
+  2026-11-18: 72 passed, 1 deselected; ruff clean; no safety files touched; matches spec point-for-point
+  (`Instrument` removed with no alias, `sim_bench` shares one object, CLI monkeypatch moved to `cli.sim_bench`).
+  Ready to merge. ← next step: merge PR #4
+- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction. ← after merge
+  (Codex: use a separate worktree so Claude and Codex don't share one checkout.)
 - [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply.
 - [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
 - [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
