@@ -56,3 +56,48 @@ Why · alternatives rejected · what would make us revisit.
 - Rejected: lowering reasoning effort via prompt changes (keeps v1 prompt untouched, scoped to config).
 - Revisit if: qwen3:4b or future models show the same truncation (give them their own override rather
   than raising the shared default), or 8192 still isn't enough on more complex scenarios.
+
+**D-008 — Fault modelling: open = 1 GΩ in series with one pin, short = 1 mΩ across two pins** · 2026-11-17 · accepted (2026-11-18)
+- Why: real gaps / zero-ohm links make ngspice's matrix singular. The values are extreme enough to look like a real
+  open/short on a DMM (an open node reads ~µV, not 0, which is realistic).
+- Rule: fault helper parts (`ROPEN_*`, `RSHORT_*`) and nodes (`*_open*`) must never be visible to the agent;
+  `SimBackend` only exposes the reference's probe nodes/elements.
+- Revisit if: a circuit with high-impedance nodes makes 1 GΩ not "open enough". Checked at acceptance: `opamp_noninv`
+  has `RIN 10Meg`, still 100× below 1 GΩ, and op-amps are never fault targets.
+
+**D-009 — Generated scenarios are committed to git (seed 0, generator_version 1)** · 2026-11-17 · accepted (2026-11-18)
+- Why: freezes the exam so Week 3+ results are comparable and reproducible by others; files are small text.
+- Determinism is checked by a pytest (generate twice → byte-identical), not by a CI `git diff`, because ngspice
+  versions differ between macOS and Ubuntu; stored floats are rounded to 4 significant figures.
+- Revisit if: the suite grows past a few MB.
+
+**D-010 — Baseline = fault-dictionary diagnoser (simulate every catalog fault, match measurements)** · 2026-11-17 · accepted (2026-11-18)
+- Why: stronger than "measure every node and flag deviations" (which can't name a component). A weak baseline would
+  flatter the agent. Its known advantages (full fault list, measures every node) and weakness (needs a complete fault
+  model — unavailable on real boards) give the agent a clear story: same accuracy, fewer measurements, works without
+  the catalog.
+- Rejected: node-deviation heuristic only (too weak to be a meaningful reference).
+- Revisit if: it is ~100% on everything and makes accuracy comparisons uninformative — then report measurements and
+  non-DC-visible scenarios as the main comparison.
+
+**D-011 — Agent tools stay frozen during Week 2** · 2026-11-17 · accepted (2026-11-18)
+- Why: `measure_current` / `capture_waveform` are implemented in the `Meter` / `Scope` roles (D-012), but exposing them to the agent is a
+  Week 3 one-variable experiment; adding them now would mix two changes.
+- Revisit: Week 3 planning.
+
+**D-012 — Split `Instrument` into three roles: `PowerSupply`, `Meter`, `Scope`, grouped in a `Bench`** · 2026-11-17 · accepted
+- Why: the real lab has separate boxes (supply, DMM, scope), possibly from different brands. One `Instrument` class
+  would force one Python object to talk to three devices. With roles, each real device gets its own small backend
+  (+ per-model SCPI driver in Week 5), and brands can be mixed freely.
+- Shape: `PowerSupply.set_supply(volts, current_limit)`, `PowerSupply.set_output(enabled)`;
+  `Meter.measure_voltage(node)`, `Meter.measure_current(element)`; `Scope.capture_waveform(node, t_stop, t_step)`.
+  `Bench(meter, supply=None, scope=None)` — only the meter is required, so a lab without a scope still works.
+- Sim: `SimBackend` implements all three roles on **one** object, because all three "boxes" are clipped onto the
+  same simulated circuit (changing the supply must change what the meter reads). `sim_bench(...)` returns a
+  `Bench` whose three fields point at that one object.
+- `set_output` added now (not in the original 4 methods) because Week 5 safety needs "supply off at start and on
+  error"; adding it later would change the interface after real backends exist.
+- Safety (Week 5): the protected layer wraps each role separately (e.g. a safe supply wrapping a `PowerSupply`).
+- Rejected: keep one `Instrument` (fails as soon as two brands are on the bench); one class per brand+model at the
+  role level (driver tables are enough, less code).
+- Revisit if: a device does two roles (e.g. a supply with a built-in meter) — it then simply implements both ABCs.
