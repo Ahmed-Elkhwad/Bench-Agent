@@ -8,6 +8,7 @@ import pytest
 
 from benchagent.circuits import load_reference
 from benchagent.instruments.base import Instrument
+from benchagent.instruments.ngspice import NgspiceError, run_op
 from benchagent.instruments.sim import SimBackend, UnknownNodeError
 
 
@@ -73,6 +74,14 @@ def test_divider(original, replacement, expected, tolerance):
 def test_real_unknown_node():
     with pytest.raises(UnknownNodeError, match="valid nodes: 0, in, out"):
         SimBackend(load_reference("divider")).measure_voltage("missing")
+
+
+@pytest.mark.ngspice
+@pytest.mark.usefixtures("ngspice_available")
+def test_real_malformed_divider():
+    netlist = load_reference("divider").replace("R2 out 0 10k", "R2 out 0")
+    with pytest.raises(NgspiceError, match="r2 out 0.*ignored"):
+        run_op(netlist)
 
 
 def test_reference_resource():

@@ -66,6 +66,42 @@ def test_failed_or_empty_simulation(returncode, output):
             run_op("* title\n.end")
 
 
+def test_ignored_resistor_with_zero_exit_status():
+    output = FIXTURE.with_name("divider_ignored_line.txt").read_text()
+    result = subprocess.CompletedProcess([], 0, output, "")
+    with patch("benchagent.instruments.ngspice.subprocess.run", return_value=result):
+        with pytest.raises(NgspiceError, match="r2 out 0.*ignored"):
+            run_op("* title\n.end")
+
+
+@pytest.mark.parametrize("diagnostic", ["Error: invalid circuit", "  eRrOr: invalid circuit"])
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_error_line_with_zero_exit_status(diagnostic, stream):
+    output = FIXTURE.read_text()
+    streams = {"stdout": output, "stderr": ""}
+    streams[stream] += "\n" + diagnostic
+    result = subprocess.CompletedProcess([], 0, **streams)
+    with patch("benchagent.instruments.ngspice.subprocess.run", return_value=result):
+        with pytest.raises(NgspiceError, match="invalid circuit"):
+            run_op("* title\n.end")
+
+
+def test_ignored_warning_is_case_insensitive():
+    result = subprocess.CompletedProcess(
+        [], 0, FIXTURE.read_text(), "\n  wArNiNg: invalid instance, IGNORED!\n"
+    )
+    with patch("benchagent.instruments.ngspice.subprocess.run", return_value=result):
+        with pytest.raises(NgspiceError, match="IGNORED"):
+            run_op("* title\n.end")
+
+
+def test_benign_notes_and_warnings_are_allowed():
+    output = FIXTURE.read_text() + "\nNote: Noed!\nWarning: benign notice\nNote: ignored\n"
+    result = subprocess.CompletedProcess([], 0, output, "")
+    with patch("benchagent.instruments.ngspice.subprocess.run", return_value=result):
+        assert run_op("* title\n.end") == {"in": 5.0, "out": 2.5, "0": 0.0}
+
+
 def test_error_output_is_limited_to_tail():
     with pytest.raises(NgspiceError) as exc:
         _parse_voltages("\n".join(f"line {i}" for i in range(30)))

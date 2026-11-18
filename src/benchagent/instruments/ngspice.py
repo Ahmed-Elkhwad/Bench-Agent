@@ -79,4 +79,10 @@ def run_op(netlist: str, timeout: float = 30) -> dict[str, float]:
     output = result.stdout + result.stderr
     if result.returncode:
         raise _error(f"ngspice exited with status {result.returncode}", output)
+    for line in output.splitlines():
+        diagnostic = line.lstrip().lower()
+        if diagnostic.startswith("error") or (
+            diagnostic.startswith("warning") and "ignored" in diagnostic
+        ):
+            raise _error("ngspice reported invalid simulation output", output)
     return _parse_voltages(output)
