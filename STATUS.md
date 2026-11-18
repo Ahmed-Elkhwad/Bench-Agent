@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Task 0 merged; Task A next)
-**Last updated:** 2026-11-18 (Task 0 + planning merged)
+**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A merged; Task B next)
+**Last updated:** 2026-11-18 (Task A merged)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -53,10 +53,15 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   (`Instrument` removed with no alias, `sim_bench` shares one object, CLI monkeypatch moved to `cli.sim_bench`).
 - [x] Planning docs (spec, guide, D-008…D-013, lab instruments) merged to `main` via PR #5 (194cad4), 2026-11-18.
   All merged branches deleted (local + remote); only `main` remains.
-- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction.
-  ← **next step.** Prompt: guide Part 3. Run Codex in its own worktree so it doesn't share Claude's checkout:
-  `git worktree add ../benchagent-task-a -b week2-task-a` (remove after merge: `git worktree remove ../benchagent-task-a`).
-- [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply.
+- [x] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction. Merged PR #6
+  (4a99d8a), 2026-11-18. Reviewed by Claude: 95 passed, 1 deselected (15 ngspice tests pass); ruff clean; no safety
+  files or deps touched; netlists verbatim from spec, no model changes; all simulated values near hand estimates
+  (led col 0.088 vs ≈0.1 is normal saturation). `probe_elements` accepted but inert (Task B). Note for Task D:
+  `[expected]` has ~7 sig figs but `measure_voltage` rounds to 4, so scoring/baseline must compare with a tolerance.
+  Worktree + branch removed.
+- [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply / set_output + `probe_elements`.
+  ← **next step.** Prompt: guide Part 4. Use a fresh worktree: `git worktree add ../benchagent-task-b -b week2-task-b`,
+  and tell Codex the branch already exists (as done for Task A).
 - [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
 - [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
 - [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
