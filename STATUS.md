@@ -22,7 +22,8 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 
 ## Next (Week 1) — pluggable agent loop on a simulated divider
 - [x] Claude: Week 1 spec written → `docs/specs/week1.md` (Tasks A/B/C, one branch + PR each).
-- [ ] Codex Task A: ngspice runner + Instrument ABC + SimBackend + divider; ngspice in CI.
+- [x] Codex Task A: ngspice runner + Instrument ABC + SimBackend + divider; ngspice in CI. Merged PR #1 (a89ab6a), 2026-11-17.
+  Review notes for Week 2 fault injector: always keep the netlist title line (SPICE eats line 1); "open" via 1G reads ~50 µV, not 0.
 - [ ] Codex Task B: LLMBackend + OpenAI-compatible client (httpx) + TOML config.
 - [ ] Codex Task C: loop + tools (incl. `submit_diagnosis`) + JSON trace + `benchagent run` CLI.
 - [ ] Owner: manual R2=1k fault run with qwen3:8b; trace → `docs/results/week1/`. Claude reviews it.
