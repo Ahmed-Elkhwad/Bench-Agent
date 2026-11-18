@@ -2,7 +2,7 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Day 1 – Setup (in progress)
+**Current phase:** Day 1 – Setup (complete)
 **Last updated:** 2026-11-17
 
 ## Done
@@ -25,7 +25,7 @@
 - [x] Pull models, run `uv run python scripts/check_setup.py`, paste summary into D-004.
 - [x] MCP smoke test: Codex CLI ✅ and Claude Desktop ✅ (2026-11-17). D-005 accepted.
 - [x] D-006 accepted (2026-11-17): ngspice via subprocess.
-- [ ] Commit + push today's doc changes; confirm CI green. ← last Day 1 item
+- [x] Commit + push today's doc changes; confirm CI green (05c1422, 2026-11-17).
 
 ## Open questions
 - ~~Laptop specs~~ → MacBook Air, Apple M5, 16 GB (fanless). Models settled in D-004.
