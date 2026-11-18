@@ -23,7 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config)
         circuit = load_circuit(args.circuit)
-        bench = sim_bench(args.dut.read_text(encoding="utf-8"), probe_nodes=circuit.probe_nodes)
+        bench = sim_bench(
+            args.dut.read_text(encoding="utf-8"),
+            probe_nodes=circuit.probe_nodes,
+            supply=circuit.supply,
+        )
         trace = run_agent(
             OpenAICompatBackend(config),
             bench,
