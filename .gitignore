@@ -7,3 +7,4 @@ traces/*
 !traces/.gitkeep
 .cache/
 .env
+.DS_Store

@@ -71,7 +71,7 @@ def post(path: str, body: dict, timeout: float = 300) -> dict:
 def check_tools() -> None:
     print("\n1. Basic tools")
     v = sys.version_info
-    (ok if v >= (3, 11) else bad)(f"python3 {v.major}.{v.minor} (uv installs 3.11 for the repo)")
+    (ok if v >= (3, 11) else bad)(f"python3 {v.major}.{v.minor} (repo venv uses .python-version)")
     for exe in ("git", "uv"):
         path = shutil.which(exe)
         (ok if path else bad)(f"{exe}: {path or 'not found on PATH'}")
