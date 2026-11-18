@@ -1,0 +1,11 @@
+description = "5 V LED driver with NPN low-side switch and logic-high input"
+supply = "V1"
+probe_nodes = ["vcc", "ctl", "base", "col", "anode"]
+fault_targets = ["RB", "RLED", "D1", "Q1"]
+
+[expected]
+vcc = 5.0
+ctl = 3.3
+base = 0.7243271
+col = 0.08844246
+anode = 2.033577

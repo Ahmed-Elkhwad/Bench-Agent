@@ -248,7 +248,8 @@ def test_cli_summary_and_trace(monkeypatch, tmp_path, capsys):
     supplied_netlists = []
     meter = FakeMeter()
 
-    def make_bench(netlist):
+    def make_bench(netlist, *, probe_nodes):
+        assert probe_nodes == ("in", "out")
         supplied_netlists.append(netlist)
         return Bench(meter=meter)
 

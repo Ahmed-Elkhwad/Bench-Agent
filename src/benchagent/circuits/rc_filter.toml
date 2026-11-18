@@ -1,0 +1,8 @@
+description = "5 V RC low-pass filter with load"
+supply = "V1"
+probe_nodes = ["in", "out"]
+fault_targets = ["R1", "C1", "RL"]
+
+[expected]
+in = 5.0
+out = 4.545455
