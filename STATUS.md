@@ -3,7 +3,7 @@
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
 **Current phase:** Week 1 – pluggable agent loop on a simulated divider (complete: Tasks A/B/C + manual run all merged)
-**Last updated:** 2026-11-18
+**Last updated:** 2026-11-18 (lab instruments filled in)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -51,7 +51,11 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 - [ ] Codex Task 0: role split refactor (no behaviour change). PR #4 (`week2-task-0`), reviewed by Claude
   2026-11-18: 72 passed, 1 deselected; ruff clean; no safety files touched; matches spec point-for-point
   (`Instrument` removed with no alias, `sim_bench` shares one object, CLI monkeypatch moved to `cli.sim_bench`).
-  Ready to merge. ← next step: merge PR #4
+  Ready to merge.
+- ← **next steps, in this order (2026-11-18):** (1) commit the uncommitted docs on branch `week2-planning`
+  and push; (2) PR + merge `week2-planning` into `main` — the spec and guide are NOT on `main` yet, and Codex
+  reads them from `main`; (3) guide Part 1 on `main`; (4) merge PR #4; (5) delete `week2-planning` too.
+  `.claude/settings.local.json` (personal Claude Code permissions) added to `.gitignore`.
 - [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction. ← after merge
   (Codex: use a separate worktree so Claude and Codex don't share one checkout.)
 - [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply.
@@ -69,8 +73,12 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 - ~~Laptop specs~~ → MacBook Air, Apple M5, 16 GB (fanless). Models settled in D-004.
 - What instruments does the lab have (brand/model, USB/LAN, SCPI?)? **Need the list before the Week 2 spec
   is finalized** (shapes the Instrument ABC); full checks done by end of Week 4 (connect from Mac, `*IDN?`);
-  coding against them in Week 5. 2026-11-17: template `docs/lab-instruments.md` created; owner filling it in
-  (photos → `docs/lab/photos/`, manuals → `docs/lab/manuals/`, git-ignore the manuals).
+  coding against them in Week 5. 2026-11-18: `docs/lab-instruments.md` filled in from owner's links — Keysight
+  EDU34450A (or 34450A) DMM, DSOX1202A scope, EDU33211A/12A waveform generator; all SCPI, USB + LAN. Pointer added
+  to AGENTS.md + CLAUDE.md. Supply: likely Keysight EDU36311A (CH1 6 V/5 A, CH2+CH3 30 V/1 A, isolated, OVP/OCP);
+  one `PowerSupply` object = one channel (D-013, proposed); proposed CH2 main / CH3 second source.
+  **Owner to confirm:** exact models from labels; shared or not. Waveform generator: no role yet, decide at
+  Week 4/5 planning. Week 5: LED driver and op-amp circuits need two supply channels.
   Role split resolved by D-012 (Task 0). Still open: per-model SCPI drivers + multi-channel supplies (which
   channel feeds the board) — decide in Week 5 once the list is in. Also: on real boards
   `measure_voltage(node)` needs a human (or the Week 7 gantry) to place the probe.

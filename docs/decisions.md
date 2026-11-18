@@ -101,3 +101,12 @@ Why · alternatives rejected · what would make us revisit.
 - Rejected: keep one `Instrument` (fails as soon as two brands are on the bench); one class per brand+model at the
   role level (driver tables are enough, less code).
 - Revisit if: a device does two roles (e.g. a supply with a built-in meter) — it then simply implements both ABCs.
+
+**D-013 — One `PowerSupply` object = one supply output channel** · 2026-11-18 · proposed (decide at Week 5 planning)
+- Context: the lab supply is a 3-channel Keysight EDU36311A (CH1 6 V/5 A, CH2 + CH3 30 V/1 A, isolated).
+- Why: the bench config picks the channel (e.g. "EDU36311A CH2"), so the `PowerSupply` interface needs no
+  `channel` argument and a single-output supply from another brand fits the same ABC.
+- Consequence: `led_driver` (V1 + VCTL) and `opamp_noninv` (V1 + VSIG) need **two** `PowerSupply` objects, but
+  D-012's `Bench` has a single `supply` field. Week 5 must change `Bench`, e.g. to supplies keyed by the netlist's
+  source name (`{"V1": ch2, "VCTL": ch3}`). Sim is unaffected until then.
+- Revisit: Week 5 planning, together with the per-model SCPI drivers.

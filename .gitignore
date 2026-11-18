@@ -9,3 +9,4 @@ traces/*
 .env
 .DS_Store
 docs/lab/manuals/
+.claude/settings.local.json
