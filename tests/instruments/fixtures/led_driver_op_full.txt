@@ -1,0 +1,26 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * led driver, npn low-side switch, logic-high input
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+@d1[id] = 1.348374e-02
+@q1[ib] = 5.480162e-04
+@q1[ic] = 1.348374e-02
+@q1[ie] = -1.40318e-02
+@q1[is] = 8.844246e-14
+@rb[i] = 5.480155e-04
+@rled[i] = 1.348374e-02
+anode = 2.033577e+00
+base = 7.243271e-01
+col = 8.844246e-02
+ctl = 3.300000e+00
+v1#branch = -1.34837e-02
+vcc = 5.000000e+00
+vctl#branch = -5.48016e-04
+Note: Simulation executed from .control section 
