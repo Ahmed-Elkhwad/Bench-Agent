@@ -18,14 +18,14 @@
 - `uv sync`, pytest, ruff all pass. Added `.python-version` (3.11) so the local venv matches CI.
 - Pulled `qwen3:4b` + `qwen3:8b`; `check_setup.py` all OK; D-004 filled in and accepted.
 
-## Next (Day 1) — run on the Mac
-- [x] Install Homebrew deps: `brew install uv ngspice git` and the Ollama app.
-- [x] `git init`, create GitHub repo, push. Confirm CI goes green.
-- [x] `uv sync --extra dev`, `uv run pytest`, `uv run ruff check .` (commit `uv.lock`).
-- [x] Pull models, run `uv run python scripts/check_setup.py`, paste summary into D-004.
-- [x] MCP smoke test: Codex CLI ✅ and Claude Desktop ✅ (2026-11-17). D-005 accepted.
-- [x] D-006 accepted (2026-11-17): ngspice via subprocess.
-- [x] Commit + push today's doc changes; confirm CI green (05c1422, 2026-11-17).
+Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP D-005, ngspice D-006).
+
+## Next (Week 1) — pluggable agent loop on a simulated divider
+- [ ] Claude: write the Week 1 spec (interfaces, file list, tests) so Codex has a precise task.
+- [ ] Codex: ngspice runner (subprocess, D-006) + divider netlist; test reads v(out)=2.5 V. Add ngspice to CI.
+- [ ] Codex: `LLMBackend` + OpenAI-compatible client (config: base URL, model; strip `<think>`, see D-004).
+- [ ] Codex: tool loop with `get_netlist()`, `measure_voltage(node)`; JSON trace per run.
+- [ ] You: inject one fault by hand, run with qwen3:8b, save the trace. Claude reviews it.
 
 ## Open questions
 - ~~Laptop specs~~ → MacBook Air, Apple M5, 16 GB (fanless). Models settled in D-004.
