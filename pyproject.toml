@@ -3,7 +3,7 @@ name = "benchagent"
 version = "0.0.1"
 description = "LLM agent for hardware bench debugging"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["httpx>=0.28,<1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
