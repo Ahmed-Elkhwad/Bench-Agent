@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A merged; Task B next)
-**Last updated:** 2026-11-18 (Task A merged)
+**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A, B merged; Task C next)
+**Last updated:** 2026-11-18 (Task B merged)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -59,10 +59,19 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   (led col 0.088 vs ≈0.1 is normal saturation). `probe_elements` accepted but inert (Task B). Note for Task D:
   `[expected]` has ~7 sig figs but `measure_voltage` rounds to 4, so scoring/baseline must compare with a tolerance.
   Worktree + branch removed.
-- [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply / set_output + `probe_elements`.
-  ← **next step.** Prompt: guide Part 4. Use a fresh worktree: `git worktree add ../benchagent-task-b -b week2-task-b`,
-  and tell Codex the branch already exists (as done for Task A).
+- [x] Codex Task B: SimBackend measure_current / capture_waveform / set_supply / set_output + `probe_elements`.
+  Merged PR #7 (aeb1c39), 2026-11-18. Reviewed by Claude: 109 passed, 1 deselected; ruff clean; no safety files or
+  deps touched; `current_limit` stored, not enforced. Verified: I(R1)=0.25 mA, out=5.0 V at 10 V, off→0/on restores,
+  I(V1) positive (delivering), LED I(D1)=13.5 mA, regulator I(DZ1)=−6.39 mA (reverse, correct), RC waveform 63% at
+  0.905 ms (τ≈0.909). Waveforms via `wrdata`. Spec gap accepted: ngspice has no scalar current for `X` instances, so
+  `measure_current("X1")` raises. Worktree + branch removed.
+  Notes for Week 3 (when `measure_current` is exposed to the agent, D-011): (1) op-amp behavioural model draws output
+  current from ground, not `vcc`, so `opamp_noninv` supply current reads `-0.0` and RL faults are invisible there —
+  sim-to-real item for Week 6; (2) `X1` is listed as a valid element but always raises — hide it; (3)
+  `capture_waveform` runs an extra DC sim just to probe-check (harmless).
 - [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
+  ← **next step.** Prompt: guide Part 5. Fresh worktree: `git worktree add ../benchagent-task-c -b week2-task-c`;
+  tell Codex the branch already exists.
 - [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
 - [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
 - Deferred to Week 3: qwen3:4b as default iteration model (8b took 123 s on one easy run); suite size
