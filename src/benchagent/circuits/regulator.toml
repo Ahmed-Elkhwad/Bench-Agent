@@ -1,0 +1,9 @@
+description = "12 V Zener and emitter-follower linear regulator"
+supply = "V1"
+probe_nodes = ["vin", "base", "out"]
+fault_targets = ["R1", "DZ1", "Q1", "RL", "C1"]
+
+[expected]
+vin = 12.0
+base = 5.606346
+out = 4.932072

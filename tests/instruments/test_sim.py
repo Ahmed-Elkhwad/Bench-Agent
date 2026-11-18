@@ -63,7 +63,7 @@ def test_lazy_cached_case_insensitive_and_rounded():
 
 
 def test_future_operations():
-    instrument = SimBackend("DUT")
+    instrument = SimBackend("DUT", probe_elements=["R1", "R2"])
     for operation, args in [
         (instrument.measure_current, ("R1",)),
         (instrument.capture_waveform, ("out", 1.0, 0.01)),
@@ -72,6 +72,34 @@ def test_future_operations():
     ]:
         with pytest.raises(NotImplementedError, match="^Week 2$"):
             operation(*args)
+
+
+@pytest.mark.parametrize("probe_nodes", [[], ["OUT", "out"]])
+def test_probe_allowlist_is_case_insensitive_and_allows_ground(probe_nodes):
+    with patch(
+        "benchagent.instruments.sim.run_op",
+        return_value={"out": 2.5, "hidden": 3.0, "0": 0.0},
+    ) as op:
+        instrument = SimBackend("DUT", probe_nodes=probe_nodes)
+        probe_nodes.append("hidden")  # Mutating the caller's list must not widen access.
+        with pytest.raises(UnknownNodeError) as exc:
+            instrument.measure_voltage("hidden")
+        op.assert_not_called()
+        assert "hidden" not in exc.value.valid_nodes
+        assert instrument.measure_voltage("0") == 0.0
+        if "OUT" in probe_nodes:
+            assert instrument.measure_voltage("OUT") == 2.5
+        else:
+            with pytest.raises(UnknownNodeError):
+                instrument.measure_voltage("out")
+
+
+def test_missing_allowed_node_does_not_list_hidden_nodes():
+    with patch("benchagent.instruments.sim.run_op", return_value={"hidden": 3.0, "0": 0.0}):
+        instrument = SimBackend("DUT", probe_nodes=["out"])
+        with pytest.raises(UnknownNodeError) as exc:
+            instrument.measure_voltage("out")
+        assert exc.value.valid_nodes == ["0", "out"]
 
 
 @pytest.mark.ngspice

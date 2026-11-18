@@ -1,0 +1,10 @@
+description = "12 V non-inverting op-amp stage with gain 3"
+supply = "V1"
+probe_nodes = ["vcc", "vin", "inm", "out"]
+fault_targets = ["RF", "RG", "RL"]
+
+[expected]
+vcc = 12.0
+vin = 1.0
+inm = 0.9999696
+out = 2.999909
