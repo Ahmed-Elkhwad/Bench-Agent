@@ -1,0 +1,94 @@
+"""Offline instrument contract tests and real divider simulations."""
+
+import os
+import shutil
+from unittest.mock import patch
+
+import pytest
+
+from benchagent.circuits import load_reference
+from benchagent.instruments.base import Instrument
+from benchagent.instruments.ngspice import NgspiceError, run_op
+from benchagent.instruments.sim import SimBackend, UnknownNodeError
+
+
+@pytest.fixture
+def ngspice_available():
+    if shutil.which("ngspice") is None:
+        if os.environ.get("REQUIRE_NGSPICE") == "1":
+            pytest.fail("REQUIRE_NGSPICE=1 but ngspice is missing")
+        pytest.skip("ngspice is not installed")
+
+
+def test_instrument_is_abstract():
+    with pytest.raises(TypeError):
+        Instrument()
+
+
+def test_lazy_cached_case_insensitive_and_rounded():
+    with patch(
+        "benchagent.instruments.sim.run_op", return_value={"out": 0.45454545, "0": 0.0}
+    ) as op:
+        instrument = SimBackend("DUT")
+        op.assert_not_called()
+        assert instrument.measure_voltage("OUT") == 0.4545
+        assert instrument.measure_voltage("out") == 0.4545
+        assert instrument.measure_voltage("0") == 0.0
+        op.assert_called_once_with("DUT")
+        with pytest.raises(UnknownNodeError, match="valid nodes: 0, out") as exc:
+            instrument.measure_voltage("missing")
+        assert exc.value.valid_nodes == ["0", "out"]
+
+
+def test_future_operations():
+    instrument = SimBackend("DUT")
+    for operation, args in [
+        (instrument.measure_current, ("R1",)),
+        (instrument.capture_waveform, ("out", 1.0, 0.01)),
+        (instrument.set_supply, (5.0, 0.1)),
+    ]:
+        with pytest.raises(NotImplementedError, match="^Week 2$"):
+            operation(*args)
+
+
+@pytest.mark.ngspice
+@pytest.mark.usefixtures("ngspice_available")
+@pytest.mark.parametrize(
+    ("original", "replacement", "expected", "tolerance"),
+    [
+        ("10k", "10k", 2.5, 1e-4),
+        ("R2 out 0 10k", "R2 out 0 1k", 0.4545, 1e-4),
+        ("R1 in out 10k", "R1 in out 1G", 0.0, 1e-4),
+    ],
+)
+def test_divider(original, replacement, expected, tolerance):
+    dut = load_reference("divider").replace(original, replacement)
+    instrument = SimBackend(dut)
+    assert instrument.measure_voltage("OUT") == pytest.approx(expected, abs=tolerance)
+    assert instrument.measure_voltage("in") == 5.0
+    assert instrument.measure_voltage("0") == 0.0
+
+
+@pytest.mark.ngspice
+@pytest.mark.usefixtures("ngspice_available")
+def test_real_unknown_node():
+    with pytest.raises(UnknownNodeError, match="valid nodes: 0, in, out"):
+        SimBackend(load_reference("divider")).measure_voltage("missing")
+
+
+@pytest.mark.ngspice
+@pytest.mark.usefixtures("ngspice_available")
+def test_real_malformed_divider():
+    netlist = load_reference("divider").replace("R2 out 0 10k", "R2 out 0")
+    with pytest.raises(NgspiceError, match="r2 out 0.*ignored"):
+        run_op(netlist)
+
+
+def test_reference_resource():
+    reference = load_reference("divider")
+    assert "V1 in 0 DC 5" in reference
+    assert ".control" not in reference.lower()
+    with pytest.raises(FileNotFoundError):
+        load_reference("nonexistent")
+    with pytest.raises(ValueError):
+        load_reference("../divider")
