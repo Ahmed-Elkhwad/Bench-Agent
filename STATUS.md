@@ -42,6 +42,13 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 
 **Week 1 complete.** All three tasks + the manual run are merged to `main`; CI green on every push.
 
+## Next (Week 2) — Instrument interface + fault injector + 5 circuits + baseline
+- [ ] Claude: write `docs/specs/week2.md` (split into Codex tasks, one PR each). ← next step
+- Things to decide in that spec: whether to use qwen3:4b as the default model for iteration (8b took
+  123 s for one easy divider run, so 50 scenarios on 8b ≈ 1.5–2 h); faults get injected into the netlist
+  text with a seed; ground truth is saved as JSON per scenario.
+- Housekeeping: delete merged remote branches `week1-task-b` / `week1-task-c`.
+
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
 
