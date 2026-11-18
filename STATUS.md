@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 1 – pluggable agent loop on a simulated divider (complete: Tasks A/B/C + manual run all merged)
-**Last updated:** 2026-11-18 (lab instruments filled in)
+**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Task 0 merged; Task A next)
+**Last updated:** 2026-11-18 (Task 0 + planning merged)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -48,23 +48,20 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   + `Bench`. Spec Task 0 added to `docs/specs/week2.md`; guide Part 2b has the Codex prompt. Task B now also
   implements `set_output`.
 - [x] Owner + Claude: D-008…D-011 all accepted 2026-11-18 (guide Part 2).
-- [ ] Codex Task 0: role split refactor (no behaviour change). PR #4 (`week2-task-0`), reviewed by Claude
-  2026-11-18: 72 passed, 1 deselected; ruff clean; no safety files touched; matches spec point-for-point
+- [x] Codex Task 0: role split refactor (no behaviour change). Merged PR #4 (e407a8a), 2026-11-18. Reviewed by
+  Claude: 72 passed, 1 deselected; ruff clean; no safety files touched; matches spec point-for-point
   (`Instrument` removed with no alias, `sim_bench` shares one object, CLI monkeypatch moved to `cli.sim_bench`).
-  Ready to merge.
-- ← **next steps, in this order (2026-11-18):** (1) commit the uncommitted docs on branch `week2-planning`
-  and push; (2) PR + merge `week2-planning` into `main` — the spec and guide are NOT on `main` yet, and Codex
-  reads them from `main`; (3) guide Part 1 on `main`; (4) merge PR #4; (5) delete `week2-planning` too.
-  `.claude/settings.local.json` (personal Claude Code permissions) added to `.gitignore`.
-- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction. ← after merge
-  (Codex: use a separate worktree so Claude and Codex don't share one checkout.)
+- [x] Planning docs (spec, guide, D-008…D-013, lab instruments) merged to `main` via PR #5 (194cad4), 2026-11-18.
+  All merged branches deleted (local + remote); only `main` remains.
+- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction.
+  ← **next step.** Prompt: guide Part 3. Run Codex in its own worktree so it doesn't share Claude's checkout:
+  `git worktree add ../benchagent-task-a -b week2-task-a` (remove after merge: `git worktree remove ../benchagent-task-a`).
 - [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply.
 - [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
 - [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
 - [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
 - Deferred to Week 3: qwen3:4b as default iteration model (8b took 123 s on one easy run); suite size
   (60 scenarios ⇒ ±~12 pt 95% CI on accuracy, so small prompt effects will be noise).
-- Housekeeping: delete merged remote branches `week1-task-b` / `week1-task-c` (guide Part 1c).
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
