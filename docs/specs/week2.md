@@ -43,17 +43,22 @@ Pure refactor: **no behaviour change**, no new features. Every existing test mus
       @abstractmethod
       def set_supply(self, volts: float, current_limit: float) -> None: ...
       @abstractmethod
-      def set_output(self, enabled: bool) -> None: ...   # False = output off (0 V)
+      def set_output(self, enabled: bool) -> None: ...  # False = output off (0 V)
 
-  class Meter(ABC):                                       # a DMM
+
+  class Meter(ABC):  # a DMM
       @abstractmethod
       def measure_voltage(self, node: str) -> float: ...
       @abstractmethod
       def measure_current(self, element: str) -> float: ...
 
+
   class Scope(ABC):
       @abstractmethod
-      def capture_waveform(self, node: str, t_stop: float, t_step: float) -> list[tuple[float, float]]: ...
+      def capture_waveform(
+          self, node: str, t_stop: float, t_step: float
+      ) -> list[tuple[float, float]]: ...
+
 
   @dataclass(frozen=True)
   class Bench:
