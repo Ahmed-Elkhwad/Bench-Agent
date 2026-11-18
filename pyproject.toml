@@ -24,3 +24,8 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "ngspice: requires the ngspice executable",
+    "ollama: requires a real local Ollama server",
+]
+addopts = "-m 'not ollama'"
