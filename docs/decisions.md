@@ -48,3 +48,11 @@ Why · alternatives rejected · what would make us revisit.
   dependency, and works the same on the Mac and in CI (`apt-get install ngspice`).
 - Rejected: PySpice (fragile install), ngspice shared-lib via ctypes (more code, same fragility).
 - Revisit if: we need transient waveforms at scale and text parsing gets slow or messy (then use `wrdata`).
+
+**D-007 — `qwen3:8b` preset raises `max_tokens` to 8192 and `timeout_s` to 600** · 2026-11-18 · accepted
+- Why: the first real Task C run (PR #3) exhausted the default 1024-token budget on `<think>` reasoning
+  alone, twice, ending `no_diagnosis` with no tool calls made. `RunConfig` defaults (1024 / 120s) are
+  unchanged; this only affects `configs/ollama-qwen3-8b.toml`.
+- Rejected: lowering reasoning effort via prompt changes (keeps v1 prompt untouched, scoped to config).
+- Revisit if: qwen3:4b or future models show the same truncation (give them their own override rather
+  than raising the shared default), or 8192 still isn't enough on more complex scenarios.
