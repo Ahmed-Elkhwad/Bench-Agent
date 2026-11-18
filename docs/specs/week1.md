@@ -83,6 +83,8 @@ Files:
   temperature=0.0, seed=0, max_tokens=1024, timeout_s=120.0, max_steps=15)` and `load_config(path) -> RunConfig`
   using stdlib `tomllib`. Unknown keys raise a clear error.
 - `configs/ollama-qwen3-8b.toml` and `configs/ollama-qwen3-4b.toml` use `base_url = "http://localhost:11434/v1"`.
+  The 8b preset sets `max_tokens = 8192` and `timeout_s = 600.0`: the Task C real run showed
+  thinking consumed the default 1024-token budget before any tool call. RunConfig defaults stay unchanged.
 
 Tests (`tests/llm/`, all offline via MockTransport):
 - A plain text reply gets parsed.

@@ -5,6 +5,9 @@ description = "LLM agent for hardware bench debugging"
 requires-python = ">=3.11"
 dependencies = ["httpx>=0.28,<1"]
 
+[project.scripts]
+benchagent = "benchagent.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 
