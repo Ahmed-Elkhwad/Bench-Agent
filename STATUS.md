@@ -2,7 +2,7 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 1 – pluggable agent loop on a simulated divider (Tasks A+B merged, Task C reviewed, merge pending)
+**Current phase:** Week 1 – pluggable agent loop on a simulated divider (complete: Tasks A/B/C + manual run all merged)
 **Last updated:** 2026-11-18
 
 ## Done
@@ -29,19 +29,19 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   clean), matches spec point-for-point. Note for Task C: `chat()` opens a new httpx.Client per call —
   reuse one across the agent loop's steps instead of reconnecting each time.
 - [x] Codex Task C: loop + tools (`get_netlist`/`measure_voltage`/`submit_diagnosis`) + JSON trace +
-  `benchagent run` CLI. PR #3 (https://github.com/Ahmed-Elkhwad/benchagent/pull/3), reviewed by Claude
-  2026-11-18: verified in a worktree (68 passed, 1 deselected `ollama` test; ruff clean; `uv build`
-  succeeds and the wheel contains the prompt file + `benchagent` entry point). Matches spec point-for-point
-  (stop conditions, tool-error-to-model handling, trace schema, `get_netlist` never leaks the DUT). Two
-  non-blocking notes left on the PR: (1) it also folds in the "Owner: manual run" deliverable below, so
-  that item doesn't need a separate pass; (2) `AgentTools.execute`'s final `except Exception` is broad —
-  fine per the "errors go back to the model" rule, just worth remembering if a real bug ever needs
-  separating from a model mistake. **Merge pending** — owner to run
-  `gh pr merge 3 --squash --delete-branch`.
+  `benchagent run` CLI. Merged PR #3 (37455b9), 2026-11-18. Reviewed by Claude: verified in a worktree
+  (68 passed, 1 deselected `ollama` test; ruff clean; `uv build` succeeds and the wheel contains the
+  prompt file + `benchagent` entry point). Matches spec point-for-point (stop conditions, tool-error-to-
+  model handling, trace schema, `get_netlist` never leaks the DUT). Non-blocking note for later:
+  `AgentTools.execute`'s final `except Exception` is broad — fine per the "errors go back to the model"
+  rule, just worth remembering if a real bug ever needs separating from a model mistake.
 - [x] Owner: manual R2=1k fault run with qwen3:8b — done as part of PR #3, not a separate step.
   `scenarios/manual/divider_r2_1k.cir` (R2=1k) + trace `docs/results/week1/20261118T013044549094Z_qwen3_8b_7446f001.json`.
   Result: qwen3:8b correctly diagnosed `R2 wrong_value` (measured out=0.4545V vs 2.5V expected) in 3 steps,
-  2 measurements, 1263 prompt + 2807 completion tokens, 123.3s wall time. This is the Week 1 deliverable.
+  2 measurements, 1263 prompt + 2807 completion tokens, 123.3s wall time. This was the Week 1 deliverable.
+
+**Week 1 complete.** All three tasks + the manual run are merged to `main`; CI green on every push.
+
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
 
