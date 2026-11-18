@@ -7,9 +7,9 @@ from unittest.mock import patch
 import pytest
 
 from benchagent.circuits import load_reference
-from benchagent.instruments.base import Instrument
+from benchagent.instruments.base import Bench, Meter, PowerSupply, Scope
 from benchagent.instruments.ngspice import NgspiceError, run_op
-from benchagent.instruments.sim import SimBackend, UnknownNodeError
+from benchagent.instruments.sim import SimBackend, UnknownNodeError, sim_bench
 
 
 @pytest.fixture
@@ -20,9 +20,31 @@ def ngspice_available():
         pytest.skip("ngspice is not installed")
 
 
-def test_instrument_is_abstract():
+@pytest.mark.parametrize("role", [PowerSupply, Meter, Scope])
+def test_role_is_abstract(role):
     with pytest.raises(TypeError):
-        Instrument()
+        role()
+
+
+def test_bench_optional_roles():
+    meter = SimBackend("DUT")
+    bench = Bench(meter=meter)
+    assert bench.meter is meter
+    assert bench.supply is None
+    assert bench.scope is None
+
+
+def test_sim_bench_shares_one_backend():
+    with patch("benchagent.instruments.sim.run_op", return_value={"out": 2.5}) as op:
+        bench = sim_bench("DUT")
+        assert isinstance(bench, Bench)
+        assert isinstance(bench.meter, Meter)
+        assert isinstance(bench.supply, PowerSupply)
+        assert isinstance(bench.scope, Scope)
+        assert bench.meter is bench.supply is bench.scope
+        op.assert_not_called()
+        assert bench.meter.measure_voltage("out") == 2.5
+        op.assert_called_once_with("DUT")
 
 
 def test_lazy_cached_case_insensitive_and_rounded():
@@ -46,6 +68,7 @@ def test_future_operations():
         (instrument.measure_current, ("R1",)),
         (instrument.capture_waveform, ("out", 1.0, 0.01)),
         (instrument.set_supply, (5.0, 0.1)),
+        (instrument.set_output, (False,)),
     ]:
         with pytest.raises(NotImplementedError, match="^Week 2$"):
             operation(*args)

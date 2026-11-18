@@ -14,7 +14,7 @@ from benchagent.agent.tools import TOOLS
 from benchagent.agent.trace import save_trace
 from benchagent.circuits import load_reference
 from benchagent.config import RunConfig
-from benchagent.instruments.base import Instrument
+from benchagent.instruments.base import Bench, Meter
 from benchagent.instruments.sim import UnknownNodeError
 from benchagent.llm.base import ChatResponse, LLMBackend, LLMError, ToolCall
 
@@ -41,7 +41,7 @@ class FakeBackend(LLMBackend):
         return reply
 
 
-class FakeInstrument(Instrument):
+class FakeMeter(Meter):
     def __init__(self) -> None:
         self.measured: list[str] = []
 
@@ -53,14 +53,6 @@ class FakeInstrument(Instrument):
 
     def measure_current(self, element: str) -> float:
         raise AssertionError("Unexpected current measurement")
-
-    def capture_waveform(
-        self, node: str, t_stop: float, t_step: float
-    ) -> list[tuple[float, float]]:
-        raise AssertionError("Unexpected waveform capture")
-
-    def set_supply(self, volts: float, current_limit: float) -> None:
-        raise AssertionError("Unexpected supply command")
 
 
 def call(name: str, args: dict | None = None, id: str = "call_1") -> ToolCall:
@@ -77,7 +69,7 @@ def diagnose() -> ChatResponse:
 
 @pytest.fixture
 def setup_run(tmp_path):
-    instrument = FakeInstrument()
+    meter = FakeMeter()
     config = RunConfig("http://unused.invalid/v1", "fake/model:8b")
     dut_path = tmp_path / "dut.cir"
     dut_path.write_text(DUT)
@@ -85,7 +77,7 @@ def setup_run(tmp_path):
     def run(backend, **kwargs):
         return run_agent(
             backend,
-            instrument,
+            Bench(meter=meter),
             REFERENCE,
             config,
             dut_path=dut_path,
@@ -93,11 +85,11 @@ def setup_run(tmp_path):
             **kwargs,
         )
 
-    return run, instrument, config, dut_path
+    return run, meter, config, dut_path
 
 
 def test_happy_path_and_conversation(setup_run):
-    run, instrument, _, _ = setup_run
+    run, meter, _, _ = setup_run
     backend = FakeBackend(
         reply(call("get_netlist", id="reference")),
         reply(call("measure_voltage", {"node": "out"}, "voltage")),
@@ -106,7 +98,7 @@ def test_happy_path_and_conversation(setup_run):
     trace = run(backend)
     assert trace.status == "diagnosed"
     assert trace.diagnosis == DIAGNOSIS
-    assert instrument.measured == ["out"]
+    assert meter.measured == ["out"]
     assert trace.totals["steps"] == 3
     assert trace.totals["measurements"] == 1
     assert trace.totals["prompt_tokens"] == 30
@@ -232,7 +224,7 @@ def test_trace_round_trip_provenance_and_no_api_key(setup_run, monkeypatch, tmp_
 
 
 def test_multiple_calls_are_ordered_and_stop_after_diagnosis(setup_run):
-    run, instrument, _, _ = setup_run
+    run, meter, _, _ = setup_run
     backend = FakeBackend(
         reply(
             call("get_netlist", id="1"),
@@ -244,7 +236,7 @@ def test_multiple_calls_are_ordered_and_stop_after_diagnosis(setup_run):
     )
     trace = run(backend)
     assert trace.diagnosis == DIAGNOSIS
-    assert instrument.measured == ["out"]
+    assert meter.measured == ["out"]
     results = trace.steps[0].tool_results
     assert [result["tool_call_id"] for result in results] == ["1", "2", "3", "4", "5"]
     assert results[3]["result"] == {"error": "Run already ended by submit_diagnosis"}
@@ -254,13 +246,13 @@ def test_cli_summary_and_trace(monkeypatch, tmp_path, capsys):
     backend = FakeBackend(reply(call("measure_voltage", {"node": "out"})), diagnose())
     monkeypatch.setattr(cli, "OpenAICompatBackend", lambda config: backend)
     supplied_netlists = []
-    instrument = FakeInstrument()
+    meter = FakeMeter()
 
-    def make_instrument(netlist):
+    def make_bench(netlist):
         supplied_netlists.append(netlist)
-        return instrument
+        return Bench(meter=meter)
 
-    monkeypatch.setattr(cli, "SimBackend", make_instrument)
+    monkeypatch.setattr(cli, "sim_bench", make_bench)
     dut_path = tmp_path / "dut.cir"
     dut_path.write_text(DUT)
     out_dir = tmp_path / "results"

@@ -10,7 +10,7 @@ from time import perf_counter
 from benchagent.agent.tools import TOOLS, AgentTools
 from benchagent.agent.trace import Step, Trace, save_trace, utc_now
 from benchagent.config import RunConfig
-from benchagent.instruments.base import Instrument
+from benchagent.instruments.base import Bench
 from benchagent.llm.base import LLMBackend, LLMError
 
 REMINDER = "Use a tool, or call submit_diagnosis if you are done."
@@ -18,7 +18,7 @@ REMINDER = "Use a tool, or call submit_diagnosis if you are done."
 
 def run_agent(
     backend: LLMBackend,
-    instrument: Instrument,
+    bench: Bench,
     reference_netlist: str,
     config: RunConfig,
     prompt_version: str = "v1",
@@ -26,7 +26,7 @@ def run_agent(
     dut_path: str | Path | None = None,
     out_dir: str | Path = "traces",
 ) -> Trace:
-    """Diagnose through the supplied instrument and save a trace, including on LLM failure."""
+    """Diagnose through the supplied bench and save a trace, including on LLM failure."""
     if not prompt_version.isalnum():
         raise ValueError("prompt_version must be alphanumeric")
     prompt = (
@@ -44,7 +44,7 @@ def run_agent(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": "Diagnose this board."},
     ]
-    agent_tools = AgentTools(instrument, reference_netlist)
+    agent_tools = AgentTools(bench, reference_netlist)
     text_replies = 0
     measurements = 0
     started = perf_counter()

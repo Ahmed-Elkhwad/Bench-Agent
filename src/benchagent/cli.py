@@ -7,7 +7,7 @@ from pathlib import Path
 from benchagent.agent.loop import run_agent
 from benchagent.circuits import load_reference
 from benchagent.config import load_config
-from benchagent.instruments.sim import SimBackend
+from benchagent.instruments.sim import sim_bench
 from benchagent.llm.openai_compat import OpenAICompatBackend
 
 
@@ -23,10 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config)
         reference = load_reference(args.circuit)
-        instrument = SimBackend(args.dut.read_text(encoding="utf-8"))
+        bench = sim_bench(args.dut.read_text(encoding="utf-8"))
         trace = run_agent(
             OpenAICompatBackend(config),
-            instrument,
+            bench,
             reference,
             config,
             dut_path=args.dut,
