@@ -2,7 +2,7 @@
 
 ## Project
 An LLM agent that diagnoses faults in electronic circuits. It calls tools (measure voltage, read netlist, …)
-against an `Instrument` interface whose backend is either an ngspice simulation or a real SCPI instrument.
+against a `Bench` of instrument roles backed by ngspice simulation or real SCPI instruments.
 An eval harness scores diagnoses against ground-truth injected faults.
 
 ## HARD RULES
@@ -17,7 +17,7 @@ An eval harness scores diagnoses against ground-truth injected faults.
 |---|---|
 | `llm/` | `LLMBackend` interface + OpenAI-compatible client (Ollama, Groq, Gemini, OpenRouter). URL + model from config. |
 | `agent/` | Hand-written tool-calling loop. Emits a JSON trace of every step. |
-| `instruments/` | `Instrument` ABC (`measure_voltage`, `measure_current`, `capture_waveform`, `set_supply`); `SimBackend` (ngspice), later `VisaBackend` (PyVISA). |
+| `instruments/` | `PowerSupply`, `Meter`, `Scope` ABCs grouped in a `Bench`; `SimBackend` (ngspice), later `VisaBackend` (PyVISA). |
 | `safety/` | Voltage/current caps, command allowlist, dry-run, e-stop, supply-off-on-start/error. Wraps every backend. **Protected.** |
 | `circuits/` | Test circuit netlists + expected node values. |
 | `faults/` | Fault injector (short, open, wrong value, swapped part). Writes ground truth per scenario. |

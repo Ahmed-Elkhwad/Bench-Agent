@@ -1,9 +1,9 @@
-"""The agent's tool contract and dispatch through the supplied instrument."""
+"""The agent's tool contract and dispatch through the supplied bench."""
 
 import json
 from dataclasses import dataclass
 
-from benchagent.instruments.base import Instrument
+from benchagent.instruments.base import Bench
 from benchagent.instruments.sim import UnknownNodeError
 from benchagent.llm.base import ToolCall
 
@@ -53,15 +53,15 @@ class ToolOutcome:
 
 
 class AgentTools:
-    def __init__(self, instrument: Instrument, reference_netlist: str) -> None:
-        self.instrument = instrument
+    def __init__(self, bench: Bench, reference_netlist: str) -> None:
+        self.bench = bench
         self.reference_netlist = reference_netlist
 
     def get_netlist(self) -> str:
         return self.reference_netlist
 
     def measure_voltage(self, node: str) -> dict:
-        return {"node": node, "volts": self.instrument.measure_voltage(node)}
+        return {"node": node, "volts": self.bench.meter.measure_voltage(node)}
 
     def execute(self, call: ToolCall) -> ToolOutcome:
         """Validate model arguments and turn tool failures into model-visible results."""

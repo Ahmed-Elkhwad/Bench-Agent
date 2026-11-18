@@ -1,6 +1,8 @@
 """Instrument backend for a simulated device under test (DUT)."""
 
-from benchagent.instruments.base import Instrument
+from typing import Any
+
+from benchagent.instruments.base import Bench, Meter, PowerSupply, Scope
 from benchagent.instruments.ngspice import run_op
 
 
@@ -12,7 +14,7 @@ class UnknownNodeError(ValueError):
         super().__init__(f"Unknown node {node!r}; valid nodes: {', '.join(self.valid_nodes)}")
 
 
-class SimBackend(Instrument):
+class SimBackend(PowerSupply, Meter, Scope):
     """Lazily simulate a DUT and cache its operating-point measurements."""
 
     def __init__(self, dut_netlist: str) -> None:
@@ -42,3 +44,13 @@ class SimBackend(Instrument):
     def set_supply(self, volts: float, current_limit: float) -> None:
         """Set volts and current limit in amperes (not implemented yet)."""
         raise NotImplementedError("Week 2")
+
+    def set_output(self, enabled: bool) -> None:
+        """Enable or disable the supply output (not implemented yet)."""
+        raise NotImplementedError("Week 2")
+
+
+def sim_bench(dut_netlist: str, **kwargs: Any) -> Bench:
+    """Build a bench whose roles share one simulated circuit and its state."""
+    sim = SimBackend(dut_netlist, **kwargs)
+    return Bench(meter=sim, supply=sim, scope=sim)
