@@ -21,11 +21,13 @@
 Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP D-005, ngspice D-006).
 
 ## Next (Week 1) — pluggable agent loop on a simulated divider
-- [ ] Claude: write the Week 1 spec (interfaces, file list, tests) so Codex has a precise task.
-- [ ] Codex: ngspice runner (subprocess, D-006) + divider netlist; test reads v(out)=2.5 V. Add ngspice to CI.
-- [ ] Codex: `LLMBackend` + OpenAI-compatible client (config: base URL, model; strip `<think>`, see D-004).
-- [ ] Codex: tool loop with `get_netlist()`, `measure_voltage(node)`; JSON trace per run.
-- [ ] You: inject one fault by hand, run with qwen3:8b, save the trace. Claude reviews it.
+- [x] Claude: Week 1 spec written → `docs/specs/week1.md` (Tasks A/B/C, one branch + PR each).
+- [ ] Codex Task A: ngspice runner + Instrument ABC + SimBackend + divider; ngspice in CI.
+- [ ] Codex Task B: LLMBackend + OpenAI-compatible client (httpx) + TOML config.
+- [ ] Codex Task C: loop + tools (incl. `submit_diagnosis`) + JSON trace + `benchagent run` CLI.
+- [ ] Owner: manual R2=1k fault run with qwen3:8b; trace → `docs/results/week1/`. Claude reviews it.
+- Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
+- Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
 
 ## Open questions
 - ~~Laptop specs~~ → MacBook Air, Apple M5, 16 GB (fanless). Models settled in D-004.
