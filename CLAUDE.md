@@ -25,6 +25,12 @@ An eval harness scores diagnoses against ground-truth injected faults.
 
 Other folders: `scenarios/` (generated, seeded), `traces/` (run outputs, git-ignored), `docs/decisions.md`, `docs/results/`.
 
+## Lab instruments
+The real bench is listed in `docs/lab-instruments.md` (models, interfaces, SCPI manuals, limits). Read it before
+writing any real-instrument code. Currently (models still to be confirmed from labels): Keysight EDU36311A
+triple-output supply, EDU34450A DMM, DSOX1202A scope, EDU33210-series waveform generator, all SCPI over USB/LAN.
+One `PowerSupply` object = one supply output channel. Never hard-code instrument limits outside `safety/`.
+
 ## How to run
 ```bash
 uv sync --extra dev        # install

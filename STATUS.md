@@ -3,7 +3,7 @@
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
 **Current phase:** Week 1 – pluggable agent loop on a simulated divider (complete: Tasks A/B/C + manual run all merged)
-**Last updated:** 2026-11-18
+**Last updated:** 2026-11-18 (lab instruments filled in)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -43,18 +43,45 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 **Week 1 complete.** All three tasks + the manual run are merged to `main`; CI green on every push.
 
 ## Next (Week 2) — Instrument interface + fault injector + 5 circuits + baseline
-- [ ] Claude: write `docs/specs/week2.md` (split into Codex tasks, one PR each). ← next step
-- Things to decide in that spec: whether to use qwen3:4b as the default model for iteration (8b took
-  123 s for one easy divider run, so 50 scenarios on 8b ≈ 1.5–2 h); faults get injected into the netlist
-  text with a seed; ground truth is saved as JSON per scenario.
-- Housekeeping: delete merged remote branches `week1-task-b` / `week1-task-c`.
+- [x] Claude: spec `docs/specs/week2.md` (Tasks A–D) + beginner walkthrough `docs/week2-guide.md` written 2026-11-17.
+- [x] Claude: D-012 accepted 2026-11-17 (owner request) — split `Instrument` into `PowerSupply`/`Meter`/`Scope`
+  + `Bench`. Spec Task 0 added to `docs/specs/week2.md`; guide Part 2b has the Codex prompt. Task B now also
+  implements `set_output`.
+- [x] Owner + Claude: D-008…D-011 all accepted 2026-11-18 (guide Part 2).
+- [ ] Codex Task 0: role split refactor (no behaviour change). PR #4 (`week2-task-0`), reviewed by Claude
+  2026-11-18: 72 passed, 1 deselected; ruff clean; no safety files touched; matches spec point-for-point
+  (`Instrument` removed with no alias, `sim_bench` shares one object, CLI monkeypatch moved to `cli.sim_bench`).
+  Ready to merge.
+- ← **next steps, in this order (2026-11-18):** (1) commit the uncommitted docs on branch `week2-planning`
+  and push; (2) PR + merge `week2-planning` into `main` — the spec and guide are NOT on `main` yet, and Codex
+  reads them from `main`; (3) guide Part 1 on `main`; (4) merge PR #4; (5) delete `week2-planning` too.
+  `.claude/settings.local.json` (personal Claude Code permissions) added to `.gitignore`.
+- [ ] Codex Task A: circuit library (5 circuits + .toml metadata) + SimBackend probe-node restriction. ← after merge
+  (Codex: use a separate worktree so Claude and Codex don't share one checkout.)
+- [ ] Codex Task B: SimBackend measure_current / capture_waveform / set_supply.
+- [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
+- [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
+- [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
+- Deferred to Week 3: qwen3:4b as default iteration model (8b took 123 s on one easy run); suite size
+  (60 scenarios ⇒ ±~12 pt 95% CI on accuracy, so small prompt effects will be noise).
+- Housekeeping: delete merged remote branches `week1-task-b` / `week1-task-c` (guide Part 1c).
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
 
 ## Open questions
 - ~~Laptop specs~~ → MacBook Air, Apple M5, 16 GB (fanless). Models settled in D-004.
-- What instruments does the lab have (brand/model)? Needed by Week 5.
+- What instruments does the lab have (brand/model, USB/LAN, SCPI?)? **Need the list before the Week 2 spec
+  is finalized** (shapes the Instrument ABC); full checks done by end of Week 4 (connect from Mac, `*IDN?`);
+  coding against them in Week 5. 2026-11-18: `docs/lab-instruments.md` filled in from owner's links — Keysight
+  EDU34450A (or 34450A) DMM, DSOX1202A scope, EDU33211A/12A waveform generator; all SCPI, USB + LAN. Pointer added
+  to AGENTS.md + CLAUDE.md. Supply: likely Keysight EDU36311A (CH1 6 V/5 A, CH2+CH3 30 V/1 A, isolated, OVP/OCP);
+  one `PowerSupply` object = one channel (D-013, proposed); proposed CH2 main / CH3 second source.
+  **Owner to confirm:** exact models from labels; shared or not. Waveform generator: no role yet, decide at
+  Week 4/5 planning. Week 5: LED driver and op-amp circuits need two supply channels.
+  Role split resolved by D-012 (Task 0). Still open: per-model SCPI drivers + multi-channel supplies (which
+  channel feeds the board) — decide in Week 5 once the list is in. Also: on real boards
+  `measure_voltage(node)` needs a human (or the Week 7 gantry) to place the probe.
 - ~~Does Claude Code work on your seat?~~ → Yes (used for the 2026-11-17 setup).
 
 ## Blockers
