@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A, B, C merged; Task D next)
-**Last updated:** 2026-11-19 (Task C merged)
+**Current phase:** Week 2 complete (Tasks 0, A–D merged, baseline results in). Next: Week 3 planning.
+**Last updated:** 2026-11-19 (Task D merged, Week 2 wrap-up)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -77,12 +77,29 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   Notes for Task D: (1) for non-DC-visible scenarios, "no fault" is not in `indistinguishable_from` — scorer must
   accept it; (2) `probes_match` scales the 1% by its second argument, so indistinguishability isn't symmetric;
   (3) regulator lists are long (e.g. 12 alternatives) because 1% of ~5 V = 50 mV — read regulator accuracy with care.
-- [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
-  ← **next step.** Prompt: guide Part 6. Fresh worktree: `git worktree add ../benchagent-task-d -b week2-task-d`;
-  tell Codex the branch already exists. Include the three Task C notes above in the prompt.
-- [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
-- Deferred to Week 3: qwen3:4b as default iteration model (8b took 123 s on one easy run); suite size
-  (60 scenarios ⇒ ±~12 pt 95% CI on accuracy, so small prompt effects will be noise).
+- [x] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`. Merged PR #9 (b48258f), 2026-11-19.
+  Reviewed by Claude. 201 passed, 1 deselected; ruff clean; CI green; no
+  safety/scenario/dep changes. Baseline 60/60 (48/48 DC-visible, 12/12 non-DC-visible), 192 measurements, ~1.5 s.
+  Prompt fixes applied: circuit name from the scenario id (truth.json opened only after `run_agent`), baseline gets
+  no truth, healthy truth accepts only `none`, non-DC-visible truth also accepts `none`. Review fix pushed (9a980aa):
+  the component regex treated any word starting with "r" as a ref, so "resistor R2" scored wrong; letter-only refs
+  now count only if they are fault targets of the circuit (scorer reads `truth["circuit"]`).
+  Notes for Week 3: (1) baseline is 100% → per D-010, compare the agent on measurements, not accuracy;
+  (2) divider R1×10 ≡ R2×0.1 in DC, so "accuracy" means DC equivalence, not unique recovery;
+  (3) scoring rules logged as D-014 (accepted 2026-11-19).
+- [x] Baseline results + write-up in `docs/results/week2/` (README + baseline.csv), 2026-11-19: 60/60 scored,
+  44/60 exact label (16 correct only via DC equivalence / hidden-fault `none`), 192 measurements, ~1.5 s.
+  qwen3:4b preset given the same 8192 / 600 s as 8b (D-007 extended) before its first runs.
+- [ ] Owner (optional): guide Part 7 — qwen3:4b on 3 scenarios (divider, led_driver, opamp), note correct/steps/time.
+
+**Week 2 complete.** All checks in guide Part 8 hold (safety untouched: only the Day 1 commit touches it).
+
+## Next (Week 3) — decide before writing the spec
+1. Headline metrics: baseline is 100% → compare on measurements per scenario + exact-label accuracy (D-010 revisit).
+2. Which tools to expose (D-011): `capture_waveform` / `measure_current` are the obvious one-variable experiment —
+   7 of 12 hidden faults are C1 or need non-DC tools. Hide `X1` from `measure_current`; op-amp supply current reads 0.
+3. Default iteration model (4b vs 8b) — use the Part 7 timings.
+4. Suite size: 60 ⇒ ±~12 pt CI. Grow per circuit (new generator_version) or accept and only claim large effects.
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.

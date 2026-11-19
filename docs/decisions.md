@@ -56,6 +56,9 @@ Why · alternatives rejected · what would make us revisit.
 - Rejected: lowering reasoning effort via prompt changes (keeps v1 prompt untouched, scoped to config).
 - Revisit if: qwen3:4b or future models show the same truncation (give them their own override rather
   than raising the shared default), or 8192 still isn't enough on more complex scenarios.
+- 2026-11-19: extended to `configs/ollama-qwen3-4b.toml` (same 8192 / 600 s) before the first 4b runs (guide Part 7).
+  Same model family with the same `<think>` habit; the 1024 default would make the first comparison a budget test, and
+  Week 3 needs both presets on equal terms.
 
 **D-008 — Fault modelling: open = 1 GΩ in series with one pin, short = 1 mΩ across two pins** · 2026-11-17 · accepted (2026-11-18)
 - Why: real gaps / zero-ohm links make ngspice's matrix singular. The values are extreme enough to look like a real
@@ -110,3 +113,16 @@ Why · alternatives rejected · what would make us revisit.
   D-012's `Bench` has a single `supply` field. Week 5 must change `Bench`, e.g. to supplies keyed by the netlist's
   source name (`{"V1": ch2, "VCTL": ch3}`). Sim is unaffected until then.
 - Revisit: Week 5 planning, together with the per-model SCPI drivers.
+
+**D-014 — Scoring: a healthy board accepts only `none`; a hidden fault also accepts `none`** · 2026-11-19 · accepted
+- Healthy truth (`fault.type == "none"`): only a `none` diagnosis is correct. Its `indistinguishable_from` list is
+  ignored — naming a fault with no evidence is a false alarm, and some healthy boards match up to 12 faults
+  (regulator-009), so accepting them would reward always guessing a fault.
+- Faulty truth with `dc_visible == false`: `none` is also correct (a DC-only diagnoser cannot see the fault, and
+  `none` is never listed in `indistinguishable_from`). The true fault and its listed equivalents stay correct too.
+- Component matching (`eval/scoring.py`): refs with a digit (`R2`, `Q1`) always count; letter-only words count only if
+  they are fault targets of the scenario's circuit (`RL`, `RB`, `RLED`, `RF`, `RG`), so "resistor R2" scores correctly.
+- Consequence: "accuracy" means DC equivalence, not unique recovery — the baseline's 60/60 includes 16 answers that are
+  correct only via these rules (`docs/results/week2/README.md`). Week 3 should report exact-label accuracy alongside.
+- Revisit if: non-DC tools are given to the agent (Week 3+, D-011) — hidden faults then become visible, and accepting
+  `none` should depend on which tools were available.
