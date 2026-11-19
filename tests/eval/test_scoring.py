@@ -9,8 +9,9 @@ def fault(kind="open", component="R1", **detail):
     return {"type": kind, "component": component, "detail": detail}
 
 
-def truth(actual=None, visible=True, equivalents=()):
+def truth(actual=None, visible=True, equivalents=(), circuit="regulator"):
     return {
+        "circuit": circuit,
         "fault": actual or fault(),
         "dc_visible": visible,
         "indistinguishable_from": list(equivalents),
@@ -33,11 +34,36 @@ def test_exact_type_and_component(component, correct):
     assert score({"fault_type": "open", "component": component}, truth()) is correct
 
 
-@pytest.mark.parametrize("component", ["RL", "rb", "RLED", "RF", "RG", "DZ1", "Q1"])
-def test_all_circuit_component_names(component):
-    assert score(
-        {"fault_type": "open", "component": component.lower()}, truth(fault(component=component))
-    )
+@pytest.mark.parametrize(
+    "component,circuit",
+    [
+        ("RL", "regulator"),
+        ("rb", "led_driver"),
+        ("RLED", "led_driver"),
+        ("RF", "opamp_noninv"),
+        ("RG", "opamp_noninv"),
+        ("DZ1", "regulator"),
+        ("Q1", "regulator"),
+    ],
+)
+def test_all_circuit_component_names(component, circuit):
+    answer = truth(fault(component=component.upper()), circuit=circuit)
+    assert score({"fault_type": "open", "component": component.lower()}, answer)
+
+
+@pytest.mark.parametrize(
+    "component,correct",
+    [
+        ("resistor R1", True),
+        ("R1 (resistor)", True),
+        ("R1 is reading low", True),
+        ("the load resistor RL", False),
+        ("R1 or RL", False),
+        ("V1", False),
+    ],
+)
+def test_prose_words_are_not_refs(component, correct):
+    assert score({"fault_type": "open", "component": component}, truth()) is correct
 
 
 @pytest.mark.parametrize(

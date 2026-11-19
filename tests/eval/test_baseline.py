@@ -23,6 +23,7 @@ def test_divider_wrong_value():
     assert score(
         diagnosis,
         {
+            "circuit": "divider",
             "fault": {"type": "wrong_value", "component": "R2", "detail": {"factor": 0.1}},
             "dc_visible": True,
             "indistinguishable_from": [
