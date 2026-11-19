@@ -2,8 +2,8 @@
   "circuit": "opamp_noninv",
   "dc_visible": true,
   "dut": {
-    "inm": 1.0,
-    "out": 1.94,
+    "inm": 0.9999,
+    "out": 5.255,
     "vcc": 12.0,
     "vin": 1.0
   },
@@ -14,17 +14,25 @@
     "vin": 1.0
   },
   "fault": {
-    "component": "RF",
+    "component": "RG",
     "detail": {
-      "factor": 0.47,
-      "from": "20k",
-      "to": "9400"
+      "with": "RL"
     },
-    "type": "wrong_value"
+    "type": "swapped"
   },
   "generator_version": 1,
-  "indistinguishable_from": [],
-  "max_abs_delta_v": 1.06,
+  "indistinguishable_from": [
+    {
+      "component": "RG",
+      "detail": {
+        "factor": 0.47,
+        "from": "10k",
+        "to": "4700"
+      },
+      "type": "wrong_value"
+    }
+  ],
+  "max_abs_delta_v": 2.255,
   "scenario_id": "opamp_noninv-004",
   "seed": 0
 }

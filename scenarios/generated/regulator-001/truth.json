@@ -2,8 +2,8 @@
   "circuit": "regulator",
   "dc_visible": true,
   "dut": {
-    "base": 5.606,
-    "out": 5.267,
+    "base": 5.963,
+    "out": 5.286,
     "vin": 12.0
   },
   "expected": {
@@ -12,23 +12,18 @@
     "vin": 12.0
   },
   "fault": {
-    "component": "RL",
+    "component": "R1",
     "detail": {
-      "pin": 1
+      "pins": [
+        0,
+        1
+      ]
     },
-    "type": "open"
+    "type": "short"
   },
   "generator_version": 1,
-  "indistinguishable_from": [
-    {
-      "component": "RL",
-      "detail": {
-        "pin": 0
-      },
-      "type": "open"
-    }
-  ],
-  "max_abs_delta_v": 0.335,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 0.357,
   "scenario_id": "regulator-001",
   "seed": 0
 }

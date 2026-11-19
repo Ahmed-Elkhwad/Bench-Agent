@@ -1,9 +1,9 @@
 {
   "circuit": "rc_filter",
-  "dc_visible": false,
+  "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 4.545
+    "out": 5e-06
   },
   "expected": {
     "in": 5.0,
@@ -12,57 +12,41 @@
   "fault": {
     "component": "C1",
     "detail": {
-      "factor": 0.1,
-      "from": "1u",
-      "to": "1e-07"
+      "pins": [
+        0,
+        1
+      ]
     },
-    "type": "wrong_value"
+    "type": "short"
   },
   "generator_version": 1,
   "indistinguishable_from": [
     {
-      "component": "C1",
+      "component": "R1",
       "detail": {
         "pin": 0
       },
       "type": "open"
     },
     {
-      "component": "C1",
+      "component": "R1",
       "detail": {
         "pin": 1
       },
       "type": "open"
     },
     {
-      "component": "C1",
+      "component": "RL",
       "detail": {
-        "factor": 0.47,
-        "from": "1u",
-        "to": "4.7e-07"
+        "pins": [
+          0,
+          1
+        ]
       },
-      "type": "wrong_value"
-    },
-    {
-      "component": "C1",
-      "detail": {
-        "factor": 2.2,
-        "from": "1u",
-        "to": "2.2e-06"
-      },
-      "type": "wrong_value"
-    },
-    {
-      "component": "C1",
-      "detail": {
-        "factor": 10,
-        "from": "1u",
-        "to": "1e-05"
-      },
-      "type": "wrong_value"
+      "type": "short"
     }
   ],
-  "max_abs_delta_v": 0.0,
+  "max_abs_delta_v": 4.545,
   "scenario_id": "rc_filter-007",
   "seed": 0
 }

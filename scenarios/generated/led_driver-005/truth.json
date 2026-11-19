@@ -3,8 +3,8 @@
   "dc_visible": true,
   "dut": {
     "anode": 5.0,
-    "base": 3.3,
-    "col": 3.716,
+    "base": 0.658,
+    "col": 3.707,
     "ctl": 3.3,
     "vcc": 5.0
   },
@@ -18,13 +18,13 @@
   "fault": {
     "component": "Q1",
     "detail": {
-      "pin": 2
+      "pin": 0
     },
     "type": "open"
   },
   "generator_version": 1,
   "indistinguishable_from": [],
-  "max_abs_delta_v": 3.628,
+  "max_abs_delta_v": 3.619,
   "scenario_id": "led_driver-005",
   "seed": 0
 }

@@ -2,8 +2,8 @@
   "circuit": "regulator",
   "dc_visible": false,
   "dut": {
-    "base": 5.606,
-    "out": 4.932,
+    "base": 5.586,
+    "out": 4.892,
     "vin": 12.0
   },
   "expected": {
@@ -12,25 +12,14 @@
     "vin": 12.0
   },
   "fault": {
-    "component": "C1",
+    "component": "R1",
     "detail": {
-      "factor": 2.2,
-      "from": "10u",
-      "to": "2.2e-05"
+      "with": "RL"
     },
-    "type": "wrong_value"
+    "type": "swapped"
   },
   "generator_version": 1,
   "indistinguishable_from": [
-    {
-      "component": "R1",
-      "detail": {
-        "factor": 0.47,
-        "from": "1k",
-        "to": "470"
-      },
-      "type": "wrong_value"
-    },
     {
       "component": "R1",
       "detail": {
@@ -43,9 +32,11 @@
     {
       "component": "R1",
       "detail": {
-        "with": "RL"
+        "factor": 10,
+        "from": "1k",
+        "to": "1e+04"
       },
-      "type": "swapped"
+      "type": "wrong_value"
     },
     {
       "component": "Q1",
@@ -57,18 +48,18 @@
     {
       "component": "RL",
       "detail": {
-        "factor": 0.47,
+        "factor": 0.1,
         "from": "2.2k",
-        "to": "1034"
+        "to": "220"
       },
       "type": "wrong_value"
     },
     {
       "component": "RL",
       "detail": {
-        "factor": 2.2,
+        "factor": 0.47,
         "from": "2.2k",
-        "to": "4840"
+        "to": "1034"
       },
       "type": "wrong_value"
     },
@@ -107,6 +98,15 @@
     {
       "component": "C1",
       "detail": {
+        "factor": 2.2,
+        "from": "10u",
+        "to": "2.2e-05"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "detail": {
         "factor": 10,
         "from": "10u",
         "to": "0.0001"
@@ -114,7 +114,7 @@
       "type": "wrong_value"
     }
   ],
-  "max_abs_delta_v": 0.0,
+  "max_abs_delta_v": 0.04,
   "scenario_id": "regulator-007",
   "seed": 0
 }

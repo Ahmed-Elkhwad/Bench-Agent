@@ -3,7 +3,7 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 4.776
+    "out": 0.4545
   },
   "expected": {
     "in": 5.0,
@@ -12,25 +12,13 @@
   "fault": {
     "component": "R1",
     "detail": {
-      "factor": 0.47,
-      "from": "1k",
-      "to": "470"
+      "with": "RL"
     },
-    "type": "wrong_value"
+    "type": "swapped"
   },
   "generator_version": 1,
-  "indistinguishable_from": [
-    {
-      "component": "RL",
-      "detail": {
-        "factor": 2.2,
-        "from": "10k",
-        "to": "2.2e+04"
-      },
-      "type": "wrong_value"
-    }
-  ],
-  "max_abs_delta_v": 0.231,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 4.09,
   "scenario_id": "rc_filter-004",
   "seed": 0
 }

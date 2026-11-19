@@ -45,7 +45,8 @@ def generate(seed: int, per_circuit: int, out_dir: Path) -> list[Path]:
 
     The complete fault dictionary is held in memory for this invocation. Sampling
     cycles over fault types, dropping exhausted types; requests beyond the viable
-    catalog are rejected rather than silently duplicating scenarios.
+    catalog are rejected rather than silently duplicating scenarios. The selected
+    scenarios are shuffled before numbering so IDs do not encode fault types.
     """
     if per_circuit < 1:
         raise ValueError("per_circuit must be at least 1")
@@ -80,6 +81,7 @@ def generate(seed: int, per_circuit: int, out_dir: Path) -> list[Path]:
             for kind in sorted(groups):
                 if groups[kind] and len(selected) < per_circuit:
                     selected.append(groups[kind].pop())
+        rng.shuffle(selected)
         for number, (fault, volts) in enumerate(selected):
             scenario_id = f"{name}-{number:03d}"
             directory = out_dir / scenario_id

@@ -10,11 +10,9 @@
     "out": 4.545
   },
   "fault": {
-    "component": "C1",
-    "detail": {
-      "pin": 1
-    },
-    "type": "open"
+    "component": "",
+    "detail": {},
+    "type": "none"
   },
   "generator_version": 1,
   "indistinguishable_from": [
@@ -22,6 +20,13 @@
       "component": "C1",
       "detail": {
         "pin": 0
+      },
+      "type": "open"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "pin": 1
       },
       "type": "open"
     },

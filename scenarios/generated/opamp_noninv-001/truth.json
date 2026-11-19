@@ -1,9 +1,9 @@
 {
   "circuit": "opamp_noninv",
-  "dc_visible": false,
+  "dc_visible": true,
   "dut": {
     "inm": 1.0,
-    "out": 3.0,
+    "out": 1.5,
     "vcc": 12.0,
     "vin": 1.0
   },
@@ -14,59 +14,15 @@
     "vin": 1.0
   },
   "fault": {
-    "component": "RL",
+    "component": "RF",
     "detail": {
-      "pin": 0
+      "with": "RG"
     },
-    "type": "open"
+    "type": "swapped"
   },
   "generator_version": 1,
-  "indistinguishable_from": [
-    {
-      "component": "RL",
-      "detail": {
-        "pin": 1
-      },
-      "type": "open"
-    },
-    {
-      "component": "RL",
-      "detail": {
-        "factor": 0.1,
-        "from": "4.7k",
-        "to": "470"
-      },
-      "type": "wrong_value"
-    },
-    {
-      "component": "RL",
-      "detail": {
-        "factor": 0.47,
-        "from": "4.7k",
-        "to": "2209"
-      },
-      "type": "wrong_value"
-    },
-    {
-      "component": "RL",
-      "detail": {
-        "factor": 2.2,
-        "from": "4.7k",
-        "to": "1.034e+04"
-      },
-      "type": "wrong_value"
-    },
-    {
-      "component": "RL",
-      "detail": {
-        "factor": 10,
-        "from": "4.7k",
-        "to": "4.7e+04"
-      },
-      "type": "wrong_value"
-    }
-  ],
-  "max_abs_delta_v": 0.0,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 1.5,
   "scenario_id": "opamp_noninv-001",
   "seed": 0
 }

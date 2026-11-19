@@ -1,6 +1,6 @@
 * Reference voltage divider
 V1 in 0 DC 5
-R1 in_open1 out 10k
-R2 out 0 10k
-ROPEN_1 in_open1 in 1G
+R1 in out 10k
+R2 out 0_open1 10k
+ROPEN_1 0_open1 0 1G
 .end

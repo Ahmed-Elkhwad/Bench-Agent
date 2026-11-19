@@ -10,5 +10,5 @@ RIN inp inn 10Meg
 B1 int vee V = min(max(1e5*(V(inp)-V(inn)), 0), V(vcc)-V(vee)-1.5)
 ROUT int out 50
 .ends
-RSHORT_1 inm 0 1m
+RSHORT_1 out 0 1m
 .end

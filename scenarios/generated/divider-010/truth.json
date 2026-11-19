@@ -3,7 +3,7 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 3.438
+    "out": 5e-07
   },
   "expected": {
     "in": 5.0,
@@ -12,15 +12,31 @@
   "fault": {
     "component": "R2",
     "detail": {
-      "factor": 2.2,
-      "from": "10k",
-      "to": "2.2e+04"
+      "pins": [
+        0,
+        1
+      ]
     },
-    "type": "wrong_value"
+    "type": "short"
   },
   "generator_version": 1,
-  "indistinguishable_from": [],
-  "max_abs_delta_v": 0.938,
+  "indistinguishable_from": [
+    {
+      "component": "R1",
+      "detail": {
+        "pin": 0
+      },
+      "type": "open"
+    },
+    {
+      "component": "R1",
+      "detail": {
+        "pin": 1
+      },
+      "type": "open"
+    }
+  ],
+  "max_abs_delta_v": 2.5,
   "scenario_id": "divider-010",
   "seed": 0
 }

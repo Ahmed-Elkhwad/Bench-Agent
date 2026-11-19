@@ -3,16 +3,16 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 5.0
+    "out": 5e-05
   },
   "expected": {
     "in": 5.0,
     "out": 2.5
   },
   "fault": {
-    "component": "R2",
+    "component": "R1",
     "detail": {
-      "pin": 0
+      "pin": 1
     },
     "type": "open"
   },
@@ -21,19 +21,19 @@
     {
       "component": "R1",
       "detail": {
+        "pin": 0
+      },
+      "type": "open"
+    },
+    {
+      "component": "R2",
+      "detail": {
         "pins": [
           0,
           1
         ]
       },
       "type": "short"
-    },
-    {
-      "component": "R2",
-      "detail": {
-        "pin": 1
-      },
-      "type": "open"
     }
   ],
   "max_abs_delta_v": 2.5,

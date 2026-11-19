@@ -2,6 +2,6 @@
 V1 in 0 DC 5
 R1 in out 1k
 C1 out 0 1u
-RL out_open1 0 10k
-ROPEN_1 out_open1 out 1G
+RL out 0 10k
+RSHORT_1 out 0 1m
 .end

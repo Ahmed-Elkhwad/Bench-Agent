@@ -47,14 +47,16 @@ def test_generate_twice_byte_identical_and_suite_requirements(tmp_path):
         assert truth["fault"] not in truth["indistinguishable_from"]
     for name in {t["circuit"] for t in truths}:
         entries = [t for t in truths if t["circuit"] == name]
-        assert entries[0]["fault"]["type"] == "none"
+        assert sum(t["fault"]["type"] == "none" for t in entries) == 1
         assert len({json.dumps(t["fault"], sort_keys=True) for t in entries}) == 12
         available = Counter(f.type for f in catalog(load_circuit(name)))
         used = Counter()
-        for t in entries[1:]:
-            kind = t["fault"]["type"]
-            assert used[kind] == min(used[k] for k in available if used[k] < available[k])
-            used[kind] += 1
+        # Stratification determines counts; the final shuffle determines IDs.
+        while sum(used.values()) < 11:
+            for kind in sorted(available):
+                if used[kind] < available[kind] and sum(used.values()) < 11:
+                    used[kind] += 1
+        assert Counter(t["fault"]["type"] for t in entries if t["fault"]["type"] != "none") == used
     rc_none = next(
         t for t in truths if t["circuit"] == "rc_filter" and t["fault"]["type"] == "none"
     )
@@ -118,3 +120,19 @@ def test_cli_overwrite_requires_force(tmp_path, monkeypatch, capsys):
 def test_invalid_counts(tmp_path, count):
     with pytest.raises(ValueError, match="at least 1"):
         generate(0, count, tmp_path)
+
+
+def test_scenario_ids_do_not_encode_fault_type(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "benchagent.faults.generate.simulate_probes", lambda netlist, circuit: circuit.expected
+    )
+    paths = generate(0, 12, tmp_path)
+    truths = [json.loads((path / "truth.json").read_text()) for path in paths]
+    healthy_ids = [t["scenario_id"] for t in truths if t["fault"]["type"] == "none"]
+    assert any(not scenario_id.endswith("-000") for scenario_id in healthy_ids)
+    assert len({scenario_id.rsplit("-", 1)[1] for scenario_id in healthy_ids}) > 1
+    type_orders = {
+        tuple(t["fault"]["type"] for t in truths if t["circuit"] == name)
+        for name in {t["circuit"] for t in truths}
+    }
+    assert len(type_orders) > 1

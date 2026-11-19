@@ -3,14 +3,14 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 1.562
+    "out": 3.438
   },
   "expected": {
     "in": 5.0,
     "out": 2.5
   },
   "fault": {
-    "component": "R1",
+    "component": "R2",
     "detail": {
       "factor": 2.2,
       "from": "10k",

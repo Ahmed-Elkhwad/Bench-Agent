@@ -1,7 +1,6 @@
 * RC low-pass filter with load
 V1 in 0 DC 5
-R1 in out 1k
+R1 in out 470
 C1 out 0 1u
 RL out 0 10k
-RSHORT_1 out 0 1m
 .end

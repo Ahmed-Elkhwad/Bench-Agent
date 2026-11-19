@@ -3,7 +3,7 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 5.0
+    "out": 5e-05
   },
   "expected": {
     "in": 5.0,
@@ -12,31 +12,41 @@
   "fault": {
     "component": "R1",
     "detail": {
-      "pins": [
-        0,
-        1
-      ]
+      "pin": 0
     },
-    "type": "short"
+    "type": "open"
   },
   "generator_version": 1,
   "indistinguishable_from": [
     {
-      "component": "RL",
-      "detail": {
-        "pin": 0
-      },
-      "type": "open"
-    },
-    {
-      "component": "RL",
+      "component": "R1",
       "detail": {
         "pin": 1
       },
       "type": "open"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "pins": [
+          0,
+          1
+        ]
+      },
+      "type": "short"
+    },
+    {
+      "component": "RL",
+      "detail": {
+        "pins": [
+          0,
+          1
+        ]
+      },
+      "type": "short"
     }
   ],
-  "max_abs_delta_v": 0.455,
+  "max_abs_delta_v": 4.545,
   "scenario_id": "rc_filter-009",
   "seed": 0
 }

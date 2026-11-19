@@ -3,24 +3,24 @@
   "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 1.599
+    "out": 1.562
   },
   "expected": {
     "in": 5.0,
     "out": 2.5
   },
   "fault": {
-    "component": "R2",
+    "component": "R1",
     "detail": {
-      "factor": 0.47,
+      "factor": 2.2,
       "from": "10k",
-      "to": "4700"
+      "to": "2.2e+04"
     },
     "type": "wrong_value"
   },
   "generator_version": 1,
   "indistinguishable_from": [],
-  "max_abs_delta_v": 0.901,
+  "max_abs_delta_v": 0.938,
   "scenario_id": "divider-011",
   "seed": 0
 }

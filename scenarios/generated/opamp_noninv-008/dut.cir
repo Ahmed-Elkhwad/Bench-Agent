@@ -2,9 +2,9 @@
 V1 vcc 0 DC 12
 VSIG vin 0 DC 1
 X1 vin inm out vcc 0 OPAMP
-RF out inm 20k
-RG inm 0 2.2e+04
-RL out 0 4.7k
+RF out inm 4.7k
+RG inm 0 10k
+RL out 0 20k
 .subckt OPAMP inp inn out vcc vee
 RIN inp inn 10Meg
 B1 int vee V = min(max(1e5*(V(inp)-V(inn)), 0), V(vcc)-V(vee)-1.5)

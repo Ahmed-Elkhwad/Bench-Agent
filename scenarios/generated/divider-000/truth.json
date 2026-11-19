@@ -1,22 +1,42 @@
 {
   "circuit": "divider",
-  "dc_visible": false,
+  "dc_visible": true,
   "dut": {
     "in": 5.0,
-    "out": 2.5
+    "out": 5.0
   },
   "expected": {
     "in": 5.0,
     "out": 2.5
   },
   "fault": {
-    "component": "",
-    "detail": {},
-    "type": "none"
+    "component": "R1",
+    "detail": {
+      "pins": [
+        0,
+        1
+      ]
+    },
+    "type": "short"
   },
   "generator_version": 1,
-  "indistinguishable_from": [],
-  "max_abs_delta_v": 0.0,
+  "indistinguishable_from": [
+    {
+      "component": "R2",
+      "detail": {
+        "pin": 0
+      },
+      "type": "open"
+    },
+    {
+      "component": "R2",
+      "detail": {
+        "pin": 1
+      },
+      "type": "open"
+    }
+  ],
+  "max_abs_delta_v": 2.5,
   "scenario_id": "divider-000",
   "seed": 0
 }
