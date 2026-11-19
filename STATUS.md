@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A, B merged; Task C next)
-**Last updated:** 2026-11-18 (Task B merged)
+**Current phase:** Week 2 – Instrument roles + fault injector + 5 circuits + baseline (Tasks 0, A, B, C merged; Task D next)
+**Last updated:** 2026-11-19 (Task C merged)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -69,10 +69,17 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
   current from ground, not `vcc`, so `opamp_noninv` supply current reads `-0.0` and RL faults are invisible there —
   sim-to-real item for Week 6; (2) `X1` is listed as a valid element but always raises — hide it; (3)
   `capture_waveform` runs an extra DC sim just to probe-check (harmless).
-- [ ] Codex Task C: fault catalog + injector + `gen-scenarios` (seed 0 → 60 scenarios, committed).
-  ← **next step.** Prompt: guide Part 5. Fresh worktree: `git worktree add ../benchagent-task-c -b week2-task-c`;
-  tell Codex the branch already exists.
+- [x] Codex Task C: fault catalog + injector + `gen-scenarios`. Merged PR #8 (92c23a7), 2026-11-19. Reviewed by Claude:
+  148 passed, 1 deselected; ruff clean; no safety files or deps touched; regenerated suite is byte-identical to the
+  committed `scenarios/generated/` (seed 0: 60 scenarios, 48 DC-visible, 0 catalog sim failures). Review fix in the PR:
+  scenario ids leaked the fault type (`-000` always healthy, types round-robin), so selected scenarios are now
+  shuffled with the seeded rng before numbering. Suite is now frozen per D-009 (changes need a new generator_version).
+  Notes for Task D: (1) for non-DC-visible scenarios, "no fault" is not in `indistinguishable_from` — scorer must
+  accept it; (2) `probes_match` scales the 1% by its second argument, so indistinguishability isn't symmetric;
+  (3) regulator lists are long (e.g. 12 alternatives) because 1% of ~5 V = 50 mV — read regulator accuracy with care.
 - [ ] Codex Task D: scoring + fault-dictionary baseline + `run --scenario`.
+  ← **next step.** Prompt: guide Part 6. Fresh worktree: `git worktree add ../benchagent-task-d -b week2-task-d`;
+  tell Codex the branch already exists. Include the three Task C notes above in the prompt.
 - [ ] Owner: baseline results in `docs/results/week2/`, Week 2 wrap-up chat.
 - Deferred to Week 3: qwen3:4b as default iteration model (8b took 123 s on one easy run); suite size
   (60 scenarios ⇒ ±~12 pt 95% CI on accuracy, so small prompt effects will be noise).

@@ -28,3 +28,9 @@ Format:
 - Never delete or renumber. If a decision changes, add a new D that supersedes the old one, so the history stays readable.
 - Purpose: memory across chats/tools (Claude, Codex), stop re-arguing settled questions, and raw material for the final writeup.
 - **Files:** `docs/decisions.md`
+
+### 2026-11-18 — Is this an "AI wrapper"?
+- "Wrapper" = thin layer over someone else's model, where all the value comes from the model. Test: swap the model out; is anything of value left?
+- Here, most of the value doesn't depend on the model: the sim + real-instrument bench, the seeded fault injector with ground truth, the eval harness, the non-LLM baseline, the safety layer, the sim-to-real data.
+- The agent loop alone *is* thin, and that's fine. Risk is presentation: lead the README with numbers (accuracy vs baseline, scaffolding gains, local vs frontier, sim-to-real gap), not "LLM debugs circuits" + a demo video.
+- **Files:** `eval/`, `faults/`, `safety/`, `instruments/`, README (Week 8)
