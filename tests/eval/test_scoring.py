@@ -1,0 +1,79 @@
+"""Stored DC equivalence, component parsing, and healthy-board scoring."""
+
+import pytest
+
+from benchagent.eval.scoring import score
+
+
+def fault(kind="open", component="R1", **detail):
+    return {"type": kind, "component": component, "detail": detail}
+
+
+def truth(actual=None, visible=True, equivalents=()):
+    return {
+        "fault": actual or fault(),
+        "dc_visible": visible,
+        "indistinguishable_from": list(equivalents),
+    }
+
+
+@pytest.mark.parametrize(
+    "component,correct",
+    [
+        ("R1", True),
+        ("r1", True),
+        ("R1 (pin 0)", True),
+        ("R2", False),
+        ("", False),
+        ("R1 and R2", False),
+        ("R10", False),
+    ],
+)
+def test_exact_type_and_component(component, correct):
+    assert score({"fault_type": "open", "component": component}, truth()) is correct
+
+
+@pytest.mark.parametrize("component", ["RL", "rb", "RLED", "RF", "RG", "DZ1", "Q1"])
+def test_all_circuit_component_names(component):
+    assert score(
+        {"fault_type": "open", "component": component.lower()}, truth(fault(component=component))
+    )
+
+
+@pytest.mark.parametrize(
+    "component,correct",
+    [
+        ("R1", True),
+        ("R1 and RL", True),
+        ("RL/R1", True),
+        ("rl", True),
+        ("", False),
+        ("R1 R2", False),
+        ("R2", False),
+    ],
+)
+@pytest.mark.parametrize("equivalent", [False, True])
+def test_swap_subset(component, correct, equivalent):
+    swap = fault("swapped", "R1", with_="RL")
+    swap["detail"] = {"with": "RL"}
+    answer = truth(equivalents=[swap]) if equivalent else truth(swap)
+    assert score({"fault_type": "swapped", "component": component}, answer) is correct
+
+
+def test_equivalent_ignores_detail_and_does_not_recompute():
+    answer = truth(equivalents=[fault("short", "Q1", pins=[0, 2])])
+    assert score({"fault_type": "short", "component": "q1", "detail": {"pins": [1, 2]}}, answer)
+    assert not score({"fault_type": "short", "component": "R1"}, answer)
+    assert not score({"fault_type": "open", "component": "Q1"}, answer)
+
+
+def test_none_and_missing_diagnosis():
+    healthy = truth(fault("none", ""), visible=False, equivalents=[fault()])
+    assert score({"fault_type": "none", "component": ""}, healthy)
+    assert not score({"fault_type": "open", "component": "R1"}, healthy)
+    assert not score(None, healthy)
+    assert not score(None, truth())
+    assert not score({}, truth())
+    assert not score({"fault_type": "none"}, truth())
+    assert score({"fault_type": "none"}, truth(visible=False))
+    assert score({"fault_type": "open", "component": "R1"}, truth(visible=False))

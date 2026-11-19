@@ -1,17 +1,73 @@
 """Command-line entry point for a simulated diagnosis."""
 
 import argparse
+import csv
 import json
 import shutil
 from collections import Counter
 from pathlib import Path
+from time import perf_counter
 
 from benchagent.agent.loop import run_agent
-from benchagent.circuits import load_circuit
+from benchagent.circuits import list_circuits, load_circuit
 from benchagent.config import load_config
+from benchagent.eval.baseline import diagnose
+from benchagent.eval.scoring import score
 from benchagent.faults.generate import generate
 from benchagent.instruments.sim import sim_bench
 from benchagent.llm.openai_compat import OpenAICompatBackend
+
+
+def _baseline(scenarios: Path, out: Path) -> None:
+    started = perf_counter()
+    paths = sorted(path for path in scenarios.iterdir() if path.is_dir())
+    if not paths:
+        raise ValueError("No scenario directories found")
+    rows = []
+    for path in paths:
+        circuit = _scenario_circuit(path)
+        run_started = perf_counter()
+        prediction = diagnose(circuit, (path / "dut.cir").read_text(encoding="utf-8"))
+        wall_s = perf_counter() - run_started
+        truth = json.loads((path / "truth.json").read_text(encoding="utf-8"))
+        rows.append(
+            dict(
+                scenario_id=path.name,
+                circuit=circuit,
+                true_type=truth["fault"]["type"],
+                true_component=truth["fault"]["component"],
+                predicted_type=prediction["fault_type"],
+                predicted_component=prediction["component"],
+                correct=score(prediction, truth),
+                measurements=prediction["measurements"],
+                dc_visible=truth["dc_visible"],
+                wall_s=wall_s,
+            )
+        )
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "baseline.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    groups = {"Overall": rows}
+    for column in ("circuit", "true_type"):
+        for value in sorted({row[column] for row in rows}):
+            groups[f"{column}: {value}"] = [row for row in rows if row[column] == value]
+    groups["DC-visible"] = [row for row in rows if row["dc_visible"]]
+    groups["Non-DC-visible"] = [row for row in rows if not row["dc_visible"]]
+    for label, group in groups.items():
+        correct = sum(row["correct"] for row in group)
+        accuracy = f"{correct / len(group):.1%}" if group else "n/a"
+        print(f"{label}: {correct}/{len(group)} ({accuracy})")
+    print(f"Total baseline wall time: {perf_counter() - started:.3f} s")
+    print(f"CSV: {out / 'baseline.csv'}")
+
+
+def _scenario_circuit(path: Path) -> str:
+    name = path.name.rsplit("-", 1)[0]
+    if name not in list_circuits():
+        raise ValueError(f"Unknown scenario circuit: {name}")
+    return name
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,15 +75,25 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="Diagnose a simulated circuit")
     run.add_argument("--config", type=Path, required=True)
-    run.add_argument("--circuit", required=True)
-    run.add_argument("--dut", type=Path, required=True)
+    run.add_argument("--circuit")
+    run.add_argument("--dut", type=Path)
+    run.add_argument("--scenario", type=Path)
     run.add_argument("--out", type=Path, default=Path("traces"))
     gen = commands.add_parser("gen-scenarios", help="Generate seeded single-fault scenarios")
     gen.add_argument("--seed", type=int, required=True)
     gen.add_argument("--per-circuit", type=int, default=12)
     gen.add_argument("--out", type=Path, required=True)
     gen.add_argument("--force", action="store_true")
+    baseline = commands.add_parser("baseline", help="Score the fault-dictionary baseline")
+    baseline.add_argument("--scenarios", type=Path, default=Path("scenarios/generated"))
+    baseline.add_argument("--out", type=Path, default=Path("docs/results/week2"))
     args = parser.parse_args(argv)
+    if args.command == "baseline":
+        try:
+            _baseline(args.scenarios, args.out)
+        except (OSError, ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
+        return 0
     if args.command == "gen-scenarios":
         if args.per_circuit < 1:
             parser.error("--per-circuit must be at least 1")
@@ -59,7 +125,15 @@ def main(argv: list[str] | None = None) -> int:
         index = json.loads((args.out / "index.json").read_text(encoding="utf-8"))
         print(f"Catalog simulation failures: {len(index['failed_catalog_faults'])}")
         return 0
+    if args.scenario is not None:
+        if args.circuit is not None or args.dut is not None:
+            parser.error("--scenario and --circuit/--dut are mutually exclusive")
+    elif args.circuit is None or args.dut is None:
+        parser.error("Provide either --scenario or both --circuit and --dut")
     try:
+        if args.scenario is not None:
+            args.circuit = _scenario_circuit(args.scenario)
+            args.dut = args.scenario / "dut.cir"
         config = load_config(args.config)
         circuit = load_circuit(args.circuit)
         bench = sim_bench(
@@ -84,4 +158,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Tokens: {totals['prompt_tokens']} prompt, {totals['completion_tokens']} completion")
     print(f"Time: {totals['wall_s']:.2f} s")
     print(f"Trace: {trace.trace_path}")
+    if args.scenario is not None:
+        try:
+            truth = json.loads((args.scenario / "truth.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Ground truth: {json.dumps(truth['fault'], ensure_ascii=False)}")
+        print(f"Correct: {'yes' if score(trace.diagnosis, truth) else 'no'}")
     return 0 if trace.status == "diagnosed" else 1
