@@ -1,0 +1,34 @@
+{
+  "circuit": "regulator",
+  "dc_visible": true,
+  "dut": {
+    "base": 0.5037,
+    "out": 0.00567,
+    "vin": 12.0
+  },
+  "expected": {
+    "base": 5.606,
+    "out": 4.932,
+    "vin": 12.0
+  },
+  "fault": {
+    "component": "R1",
+    "detail": {
+      "pin": 1
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "R1",
+      "detail": {
+        "pin": 0
+      },
+      "type": "open"
+    }
+  ],
+  "max_abs_delta_v": 5.102,
+  "scenario_id": "regulator-004",
+  "seed": 0
+}

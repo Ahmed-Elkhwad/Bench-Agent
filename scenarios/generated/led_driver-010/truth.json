@@ -1,0 +1,33 @@
+{
+  "circuit": "led_driver",
+  "dc_visible": true,
+  "dut": {
+    "anode": 1.947,
+    "base": 0.6403,
+    "col": 1.444e-05,
+    "ctl": 3.3,
+    "vcc": 5.0
+  },
+  "expected": {
+    "anode": 2.034,
+    "base": 0.7243,
+    "col": 0.08844,
+    "ctl": 3.3,
+    "vcc": 5.0
+  },
+  "fault": {
+    "component": "Q1",
+    "detail": {
+      "pins": [
+        0,
+        2
+      ]
+    },
+    "type": "short"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 0.08843,
+  "scenario_id": "led_driver-010",
+  "seed": 0
+}

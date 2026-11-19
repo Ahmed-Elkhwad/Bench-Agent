@@ -1,0 +1,11 @@
+* Zener + emitter-follower linear regulator
+V1 vin 0 DC 12
+R1 vin base 1k
+DZ1 0 base DZ5V6
+Q1 vin base_open1 out QNPN
+RL out 0 2.2k
+C1 out 0 10u
+.model QNPN NPN(IS=1e-14 BF=200 VAF=100)
+.model DZ5V6 D(IS=1e-14 BV=5.6 IBV=5m)
+ROPEN_1 base_open1 base 1G
+.end

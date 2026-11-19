@@ -84,13 +84,19 @@ class SimBackend(PowerSupply, Meter, Scope):
     ) -> None:
         self._dut_netlist = dut_netlist
         self._probe_nodes = (
-            None if probe_nodes is None else {"0", *(node.lower() for node in probe_nodes)}
+            None
+            if probe_nodes is None
+            else {"0", *(node.lower() for node in probe_nodes if "_open" not in node.lower())}
         )
         components = _components(dut_netlist)
         self._probe_elements = (
             {name for name in components if not name.startswith(("ropen_", "rshort_"))}
             if probe_elements is None
-            else {name.lower() for name in probe_elements}
+            else {
+                name.lower()
+                for name in probe_elements
+                if not name.lower().startswith(("ropen_", "rshort_"))
+            }
         )
         self._supply = supply.lower() if supply is not None else None
         if self._supply is not None:
@@ -110,7 +116,11 @@ class SimBackend(PowerSupply, Meter, Scope):
         """Return voltage relative to ground in volts, rounded to four significant figures."""
         if self._probe_nodes is not None and node.lower() not in self._probe_nodes:
             raise UnknownNodeError(node, list(self._probe_nodes))
-        voltages = self._operating_point().voltages
+        voltages = {
+            name: value
+            for name, value in self._operating_point().voltages.items()
+            if "_open" not in name.lower()
+        }
         try:
             voltage = voltages[node.lower()]
         except KeyError as exc:

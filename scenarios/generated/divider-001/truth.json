@@ -1,0 +1,22 @@
+{
+  "circuit": "divider",
+  "dc_visible": false,
+  "dut": {
+    "in": 5.0,
+    "out": 2.5
+  },
+  "expected": {
+    "in": 5.0,
+    "out": 2.5
+  },
+  "fault": {
+    "component": "",
+    "detail": {},
+    "type": "none"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 0.0,
+  "scenario_id": "divider-001",
+  "seed": 0
+}

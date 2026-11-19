@@ -1,0 +1,40 @@
+{
+  "circuit": "regulator",
+  "dc_visible": true,
+  "dut": {
+    "base": 0.857,
+    "out": 0.002488,
+    "vin": 12.0
+  },
+  "expected": {
+    "base": 5.606,
+    "out": 4.932,
+    "vin": 12.0
+  },
+  "fault": {
+    "component": "C1",
+    "detail": {
+      "pins": [
+        0,
+        1
+      ]
+    },
+    "type": "short"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "RL",
+      "detail": {
+        "pins": [
+          0,
+          1
+        ]
+      },
+      "type": "short"
+    }
+  ],
+  "max_abs_delta_v": 4.93,
+  "scenario_id": "regulator-000",
+  "seed": 0
+}

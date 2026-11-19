@@ -1,0 +1,367 @@
+{
+  "failed_catalog_faults": [],
+  "generator_version": 1,
+  "scenarios": [
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "divider-000",
+      "type": "short"
+    },
+    {
+      "component": "",
+      "dc_visible": false,
+      "scenario_id": "divider-001",
+      "type": "none"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-002",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "divider-003",
+      "type": "open"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "divider-004",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-005",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-006",
+      "type": "open"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-007",
+      "type": "open"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-008",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "divider-009",
+      "type": "open"
+    },
+    {
+      "component": "R2",
+      "dc_visible": true,
+      "scenario_id": "divider-010",
+      "type": "short"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "divider-011",
+      "type": "wrong_value"
+    },
+    {
+      "component": "RLED",
+      "dc_visible": true,
+      "scenario_id": "led_driver-000",
+      "type": "wrong_value"
+    },
+    {
+      "component": "RLED",
+      "dc_visible": true,
+      "scenario_id": "led_driver-001",
+      "type": "wrong_value"
+    },
+    {
+      "component": "RB",
+      "dc_visible": true,
+      "scenario_id": "led_driver-002",
+      "type": "swapped"
+    },
+    {
+      "component": "RLED",
+      "dc_visible": true,
+      "scenario_id": "led_driver-003",
+      "type": "short"
+    },
+    {
+      "component": "D1",
+      "dc_visible": true,
+      "scenario_id": "led_driver-004",
+      "type": "short"
+    },
+    {
+      "component": "Q1",
+      "dc_visible": true,
+      "scenario_id": "led_driver-005",
+      "type": "open"
+    },
+    {
+      "component": "RLED",
+      "dc_visible": true,
+      "scenario_id": "led_driver-006",
+      "type": "open"
+    },
+    {
+      "component": "Q1",
+      "dc_visible": true,
+      "scenario_id": "led_driver-007",
+      "type": "open"
+    },
+    {
+      "component": "RB",
+      "dc_visible": true,
+      "scenario_id": "led_driver-008",
+      "type": "wrong_value"
+    },
+    {
+      "component": "",
+      "dc_visible": false,
+      "scenario_id": "led_driver-009",
+      "type": "none"
+    },
+    {
+      "component": "Q1",
+      "dc_visible": true,
+      "scenario_id": "led_driver-010",
+      "type": "short"
+    },
+    {
+      "component": "RB",
+      "dc_visible": true,
+      "scenario_id": "led_driver-011",
+      "type": "open"
+    },
+    {
+      "component": "RG",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-000",
+      "type": "wrong_value"
+    },
+    {
+      "component": "RF",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-001",
+      "type": "swapped"
+    },
+    {
+      "component": "RG",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-002",
+      "type": "short"
+    },
+    {
+      "component": "",
+      "dc_visible": false,
+      "scenario_id": "opamp_noninv-003",
+      "type": "none"
+    },
+    {
+      "component": "RG",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-004",
+      "type": "swapped"
+    },
+    {
+      "component": "RF",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-005",
+      "type": "short"
+    },
+    {
+      "component": "RF",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-006",
+      "type": "open"
+    },
+    {
+      "component": "RF",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-007",
+      "type": "wrong_value"
+    },
+    {
+      "component": "RF",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-008",
+      "type": "swapped"
+    },
+    {
+      "component": "RL",
+      "dc_visible": false,
+      "scenario_id": "opamp_noninv-009",
+      "type": "open"
+    },
+    {
+      "component": "RL",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-010",
+      "type": "short"
+    },
+    {
+      "component": "RG",
+      "dc_visible": true,
+      "scenario_id": "opamp_noninv-011",
+      "type": "open"
+    },
+    {
+      "component": "RL",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-000",
+      "type": "open"
+    },
+    {
+      "component": "RL",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-001",
+      "type": "short"
+    },
+    {
+      "component": "C1",
+      "dc_visible": false,
+      "scenario_id": "rc_filter-002",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-003",
+      "type": "short"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-004",
+      "type": "swapped"
+    },
+    {
+      "component": "",
+      "dc_visible": false,
+      "scenario_id": "rc_filter-005",
+      "type": "none"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-006",
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-007",
+      "type": "short"
+    },
+    {
+      "component": "C1",
+      "dc_visible": false,
+      "scenario_id": "rc_filter-008",
+      "type": "open"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-009",
+      "type": "open"
+    },
+    {
+      "component": "C1",
+      "dc_visible": false,
+      "scenario_id": "rc_filter-010",
+      "type": "open"
+    },
+    {
+      "component": "RL",
+      "dc_visible": true,
+      "scenario_id": "rc_filter-011",
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "dc_visible": true,
+      "scenario_id": "regulator-000",
+      "type": "short"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "regulator-001",
+      "type": "short"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "regulator-002",
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "dc_visible": false,
+      "scenario_id": "regulator-003",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "regulator-004",
+      "type": "open"
+    },
+    {
+      "component": "Q1",
+      "dc_visible": true,
+      "scenario_id": "regulator-005",
+      "type": "open"
+    },
+    {
+      "component": "C1",
+      "dc_visible": false,
+      "scenario_id": "regulator-006",
+      "type": "wrong_value"
+    },
+    {
+      "component": "R1",
+      "dc_visible": false,
+      "scenario_id": "regulator-007",
+      "type": "swapped"
+    },
+    {
+      "component": "DZ1",
+      "dc_visible": true,
+      "scenario_id": "regulator-008",
+      "type": "short"
+    },
+    {
+      "component": "",
+      "dc_visible": false,
+      "scenario_id": "regulator-009",
+      "type": "none"
+    },
+    {
+      "component": "R1",
+      "dc_visible": true,
+      "scenario_id": "regulator-010",
+      "type": "open"
+    },
+    {
+      "component": "Q1",
+      "dc_visible": true,
+      "scenario_id": "regulator-011",
+      "type": "open"
+    }
+  ],
+  "seed": 0
+}

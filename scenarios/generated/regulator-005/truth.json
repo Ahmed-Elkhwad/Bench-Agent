@@ -1,0 +1,34 @@
+{
+  "circuit": "regulator",
+  "dc_visible": true,
+  "dut": {
+    "base": 5.606,
+    "out": 1.159e-05,
+    "vin": 12.0
+  },
+  "expected": {
+    "base": 5.606,
+    "out": 4.932,
+    "vin": 12.0
+  },
+  "fault": {
+    "component": "Q1",
+    "detail": {
+      "pin": 2
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "Q1",
+      "detail": {
+        "pin": 1
+      },
+      "type": "open"
+    }
+  ],
+  "max_abs_delta_v": 4.932,
+  "scenario_id": "regulator-005",
+  "seed": 0
+}

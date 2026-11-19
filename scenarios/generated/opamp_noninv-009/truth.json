@@ -1,0 +1,72 @@
+{
+  "circuit": "opamp_noninv",
+  "dc_visible": false,
+  "dut": {
+    "inm": 1.0,
+    "out": 3.0,
+    "vcc": 12.0,
+    "vin": 1.0
+  },
+  "expected": {
+    "inm": 1.0,
+    "out": 3.0,
+    "vcc": 12.0,
+    "vin": 1.0
+  },
+  "fault": {
+    "component": "RL",
+    "detail": {
+      "pin": 1
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "RL",
+      "detail": {
+        "pin": 0
+      },
+      "type": "open"
+    },
+    {
+      "component": "RL",
+      "detail": {
+        "factor": 0.1,
+        "from": "4.7k",
+        "to": "470"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "RL",
+      "detail": {
+        "factor": 0.47,
+        "from": "4.7k",
+        "to": "2209"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "RL",
+      "detail": {
+        "factor": 2.2,
+        "from": "4.7k",
+        "to": "1.034e+04"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "RL",
+      "detail": {
+        "factor": 10,
+        "from": "4.7k",
+        "to": "4.7e+04"
+      },
+      "type": "wrong_value"
+    }
+  ],
+  "max_abs_delta_v": 0.0,
+  "scenario_id": "opamp_noninv-009",
+  "seed": 0
+}

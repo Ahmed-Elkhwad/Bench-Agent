@@ -1,0 +1,68 @@
+{
+  "circuit": "rc_filter",
+  "dc_visible": false,
+  "dut": {
+    "in": 5.0,
+    "out": 4.545
+  },
+  "expected": {
+    "in": 5.0,
+    "out": 4.545
+  },
+  "fault": {
+    "component": "C1",
+    "detail": {
+      "pin": 0
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "C1",
+      "detail": {
+        "pin": 1
+      },
+      "type": "open"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "factor": 0.1,
+        "from": "1u",
+        "to": "1e-07"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "factor": 0.47,
+        "from": "1u",
+        "to": "4.7e-07"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "factor": 2.2,
+        "from": "1u",
+        "to": "2.2e-06"
+      },
+      "type": "wrong_value"
+    },
+    {
+      "component": "C1",
+      "detail": {
+        "factor": 10,
+        "from": "1u",
+        "to": "1e-05"
+      },
+      "type": "wrong_value"
+    }
+  ],
+  "max_abs_delta_v": 0.0,
+  "scenario_id": "rc_filter-010",
+  "seed": 0
+}

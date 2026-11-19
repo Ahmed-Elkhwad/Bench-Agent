@@ -1,0 +1,38 @@
+{
+  "circuit": "led_driver",
+  "dc_visible": true,
+  "dut": {
+    "anode": 1.311,
+    "base": 0.658,
+    "col": 0.01801,
+    "ctl": 3.3,
+    "vcc": 5.0
+  },
+  "expected": {
+    "anode": 2.034,
+    "base": 0.7243,
+    "col": 0.08844,
+    "ctl": 3.3,
+    "vcc": 5.0
+  },
+  "fault": {
+    "component": "RLED",
+    "detail": {
+      "pin": 0
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "RLED",
+      "detail": {
+        "pin": 1
+      },
+      "type": "open"
+    }
+  ],
+  "max_abs_delta_v": 0.723,
+  "scenario_id": "led_driver-006",
+  "seed": 0
+}

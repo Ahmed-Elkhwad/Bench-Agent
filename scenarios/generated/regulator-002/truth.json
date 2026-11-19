@@ -1,0 +1,38 @@
+{
+  "circuit": "regulator",
+  "dc_visible": true,
+  "dut": {
+    "base": 5.666,
+    "out": 4.991,
+    "vin": 12.0
+  },
+  "expected": {
+    "base": 5.606,
+    "out": 4.932,
+    "vin": 12.0
+  },
+  "fault": {
+    "component": "R1",
+    "detail": {
+      "factor": 0.1,
+      "from": "1k",
+      "to": "100"
+    },
+    "type": "wrong_value"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [
+    {
+      "component": "R1",
+      "detail": {
+        "factor": 0.47,
+        "from": "1k",
+        "to": "470"
+      },
+      "type": "wrong_value"
+    }
+  ],
+  "max_abs_delta_v": 0.06,
+  "scenario_id": "regulator-002",
+  "seed": 0
+}
