@@ -10,7 +10,8 @@ from benchagent.config import RunConfig, load_config
 @pytest.mark.parametrize("size", ["4b", "8b"])
 def test_shipped_configs_and_defaults(size):
     config = load_config(f"configs/ollama-qwen3-{size}.toml")
-    overrides = {"max_tokens": 8192, "timeout_s": 600.0} if size == "8b" else {}
+    # D-007: both qwen3 presets need room for <think> reasoning.
+    overrides = {"max_tokens": 8192, "timeout_s": 600.0}
     assert config == RunConfig("http://localhost:11434/v1", f"qwen3:{size}", **overrides)
     assert config.temperature == 0.0
     assert config.seed == 0
