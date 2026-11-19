@@ -1,0 +1,28 @@
+{
+  "circuit": "opamp_noninv",
+  "dc_visible": true,
+  "dut": {
+    "inm": 1.0,
+    "out": 1.47,
+    "vcc": 12.0,
+    "vin": 1.0
+  },
+  "expected": {
+    "inm": 1.0,
+    "out": 3.0,
+    "vcc": 12.0,
+    "vin": 1.0
+  },
+  "fault": {
+    "component": "RF",
+    "detail": {
+      "with": "RL"
+    },
+    "type": "swapped"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 1.53,
+  "scenario_id": "opamp_noninv-011",
+  "seed": 0
+}

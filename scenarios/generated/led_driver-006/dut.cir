@@ -1,0 +1,11 @@
+* LED driver, NPN low-side switch, logic-high input
+V1 vcc 0 DC 5
+VCTL ctl 0 DC 3.3
+RB ctl base 4.7k
+Q1 col base 0 QNPN
+RLED vcc anode 220
+D1 anode col LEDRED
+.model QNPN NPN(IS=1e-14 BF=200 VAF=100)
+.model LEDRED D(IS=1e-22 N=1.6 RS=2)
+RSHORT_1 ctl base 1m
+.end

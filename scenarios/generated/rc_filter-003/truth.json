@@ -1,0 +1,24 @@
+{
+  "circuit": "rc_filter",
+  "dc_visible": true,
+  "dut": {
+    "in": 5.0,
+    "out": 0.4545
+  },
+  "expected": {
+    "in": 5.0,
+    "out": 4.545
+  },
+  "fault": {
+    "component": "R1",
+    "detail": {
+      "with": "RL"
+    },
+    "type": "swapped"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 4.09,
+  "scenario_id": "rc_filter-003",
+  "seed": 0
+}

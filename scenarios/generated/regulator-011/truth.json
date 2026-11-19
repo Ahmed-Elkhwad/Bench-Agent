@@ -1,0 +1,26 @@
+{
+  "circuit": "regulator",
+  "dc_visible": true,
+  "dut": {
+    "base": 11.97,
+    "out": 11.28,
+    "vin": 12.0
+  },
+  "expected": {
+    "base": 5.606,
+    "out": 4.932,
+    "vin": 12.0
+  },
+  "fault": {
+    "component": "DZ1",
+    "detail": {
+      "pin": 0
+    },
+    "type": "open"
+  },
+  "generator_version": 1,
+  "indistinguishable_from": [],
+  "max_abs_delta_v": 6.364,
+  "scenario_id": "regulator-011",
+  "seed": 0
+}

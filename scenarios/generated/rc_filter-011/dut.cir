@@ -1,0 +1,7 @@
+* RC low-pass filter with load
+V1 in 0 DC 5
+R1 in out 1k
+C1 out 0 1u
+RL out 0_open1 10k
+ROPEN_1 0_open1 0 1G
+.end
