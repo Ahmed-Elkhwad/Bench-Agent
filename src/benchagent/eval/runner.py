@@ -38,6 +38,7 @@ def _canonical(value: object) -> bytes:
 
 def cache_key(
     config: RunConfig,
+    scenario_id: str,
     dut: bytes,
     circuit: str,
     prompt_version: str,
@@ -50,6 +51,8 @@ def cache_key(
     return _sha(
         _canonical(
             {
+                # Different scenarios can share a DUT (rc_filter-001/-007) but not a truth.
+                "scenario_id": scenario_id,
                 "dut": _sha(dut),
                 "reference": {
                     suffix: _sha(resources.joinpath(f"{circuit}.{suffix}").read_bytes())
@@ -149,13 +152,13 @@ def run_eval(
             path = scenarios_dir / item
             dut = (path / "dut.cir").read_bytes()
             name = scenario_circuit(item)
-            key = cache_key(config, dut, name, prompt_version, prompt_sha, tool_set, digest, repeat)
+            key = cache_key(
+                config, item, dut, name, prompt_version, prompt_sha, tool_set, digest, repeat
+            )
             cached_path = cache_dir / f"{key}.json"
             if not rerun and cached_path.is_file():
                 row = replace(
-                    Row(**json.loads(cached_path.read_text(encoding="utf-8"))),
-                    scenario_id=item,
-                    cached=True,
+                    Row(**json.loads(cached_path.read_text(encoding="utf-8"))), cached=True
                 )
                 print(f"[{index}/{len(ids)}] {item} cached", flush=True)
             else:

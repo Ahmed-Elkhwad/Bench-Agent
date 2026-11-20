@@ -196,6 +196,7 @@ def test_subset_order_comments(setup):
     "change",
     [
         "config",
+        "scenario_id",
         "dut",
         "reference",
         "prompt_sha",
@@ -212,6 +213,7 @@ def test_cache_key_inputs(setup, monkeypatch, change):
     args, _ = setup
     values = dict(
         config=args["config"],
+        scenario_id="divider-000",
         dut=b"dut",
         circuit="divider",
         prompt_version="v1",
@@ -238,3 +240,21 @@ def test_cache_key_inputs(setup, monkeypatch, change):
     else:
         values[change] = "changed"
     assert runner.cache_key(**values) != original
+
+
+def test_identical_dut_does_not_share_truth(setup):
+    args, backends = setup
+    scenarios = args["scenarios_dir"]
+    (scenarios / "divider-001" / "dut.cir").write_text("divider-000")
+    (scenarios / "divider-001" / "truth.json").write_text(
+        json.dumps(
+            {
+                "circuit": "divider",
+                "fault": {"type": "short", "component": "R1"},
+                "dc_visible": True,
+            }
+        )
+    )
+    rows = runner.run_eval(**args)
+    assert [r.cached for r in rows] == [False, False]
+    assert [(r.true_type, r.exact) for r in rows] == [("none", True), ("short", False)]

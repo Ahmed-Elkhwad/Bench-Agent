@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 2 complete (Tasks 0, A–D merged, baseline results in). Next: Week 3 planning.
-**Last updated:** 2026-11-19 (progress check; added Week 3 decision 5: compute budget)
+**Current phase:** Week 3 in progress (Part 1 done; Task A in review as PR #12).
+**Last updated:** 2026-11-19 (reviewed Week 3 Task A, PR #12)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -118,8 +118,16 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       | opamp_noninv-011 | correct (RF short ≡ RG open) | 2 | 371 s |
       Conclusion: the Week 2 "4b not viable" was mostly context overflow. Remaining 4b weakness = stopping after too few
       measurements; 4b is not much faster than 8b because it thinks 5–7k tokens per step (Task B's no-think arms test this).
-- [ ] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
-      (digest + context warning), `exact_match`, tok/s, one httpx.Client.
+- [~] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
+      (digest + context warning), `exact_match`, tok/s, one httpx.Client. PR #12 open, reviewed by Claude 2026-11-19:
+      232 passed, 1 deselected; ruff clean; CI green; no safety/scenario/dep changes; matches spec. Smoke run on the Mac:
+      divider-000 (R1 short) → `open R2`, scored correct / not exact, 2 meas., 4035 completion tokens, 22.3 tok/s,
+      181 s; digest + context 16384 in the header; second invocation `cached`.
+      Review fix (local, not yet pushed): cache key now includes `scenario_id`. `rc_filter-001` (RL short) and
+      `rc_filter-007` (C1 short) have byte-identical `dut.cir`, so without it -007 reused -001's row (wrong truth,
+      wrong `exact`) on full-60 runs. Regression test added.
+      Minor, left as-is: `--limit` exits 1 (incomplete selection; literal spec reading); a model missing from
+      `/api/tags` gives `digest = None` silently instead of an error; header prints `context_length: [16384]` as a list.
 - [ ] Codex Task B: `think` flag (verify Ollama field with curl first) + no-think presets; owner runs 5 dev arms
       (incl. 8b repeat = noise floor); fill D-015 outcome + 1c results.
 - [ ] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
