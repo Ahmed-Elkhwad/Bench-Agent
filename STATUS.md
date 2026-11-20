@@ -108,7 +108,16 @@ completion tokens ÷ D-004 tok/s, not raw tokens). Spec `docs/specs/week3.md`, g
 follows only the guide), dev subset `scenarios/dev-v1.txt`. D-015 and D-016 accepted.
 Key finding from the review: Week 2 Part 7 4b failures likely came from context overflow (failing runs used 6.3–6.8k
 tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs at `OLLAMA_CONTEXT_LENGTH=16384`.
-- [ ] Owner: guide Part 1 — merge `week3-plan`, set context 16k, re-check 4b on the 3 Part 7 scenarios.
+- [x] Owner: guide Part 1, 2026-11-19. Plan merged (PR #11, 640d3e6). Ollama context 16384 confirmed (`ollama ps`;
+      `/api/ps` reports `context_length` + `digest`, as the spec assumes). 4b re-check at 16k: **2/3 correct, 3/3 made
+      real tool calls** (Week 2: 1/3, 2 with zero tool calls).
+      | Scenario | Result | Meas. | Time |
+      |---|---|---|---|
+      | divider-000 | correct (R2 open ≡ R1 short); token-for-token identical to Week 2 → Ollama is deterministic here | 1 | 126 s |
+      | led_driver-002 | wrong: measured `base` only, answered `none` (gave up early) | 1 | 240 s |
+      | opamp_noninv-011 | correct (RF short ≡ RG open) | 2 | 371 s |
+      Conclusion: the Week 2 "4b not viable" was mostly context overflow. Remaining 4b weakness = stopping after too few
+      measurements; 4b is not much faster than 8b because it thinks 5–7k tokens per step (Task B's no-think arms test this).
 - [ ] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
       (digest + context warning), `exact_match`, tok/s, one httpx.Client.
 - [ ] Codex Task B: `think` flag (verify Ollama field with curl first) + no-think presets; owner runs 5 dev arms
