@@ -18,6 +18,12 @@ class OpenAICompatBackend(LLMBackend):
         self.config = config
         self._transport = transport
         self._call_ids = count(1)
+        self._client: httpx.Client | None = None
+
+    def close(self) -> None:
+        if self._client is not None:
+            self._client.close()
+            self._client = None
 
     def chat(self, messages: list[dict], tools: list[dict]) -> ChatResponse:
         headers = {}
@@ -34,13 +40,16 @@ class OpenAICompatBackend(LLMBackend):
         }
         started = perf_counter()
         try:
-            with httpx.Client(transport=self._transport, timeout=self.config.timeout_s) as client:
-                response = client.post(
-                    f"{self.config.base_url.rstrip('/')}/chat/completions",
-                    json=payload,
-                    headers=headers,
+            if self._client is None:
+                self._client = httpx.Client(
+                    transport=self._transport, timeout=self.config.timeout_s
                 )
-                response.raise_for_status()
+            response = self._client.post(
+                f"{self.config.base_url.rstrip('/')}/chat/completions",
+                json=payload,
+                headers=headers,
+            )
+            response.raise_for_status()
         except httpx.HTTPStatusError as exc:
             raise LLMError(
                 f"HTTP {exc.response.status_code}: {exc.response.text[:_BODY_LIMIT]}"

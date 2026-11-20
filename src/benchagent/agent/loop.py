@@ -13,6 +13,8 @@ from benchagent.config import RunConfig
 from benchagent.instruments.base import Bench
 from benchagent.llm.base import LLMBackend, LLMError
 
+TEXT_REPLY_LIMIT = 2
+
 REMINDER = "Use a tool, or call submit_diagnosis if you are done."
 
 
@@ -23,10 +25,13 @@ def run_agent(
     config: RunConfig,
     prompt_version: str = "v1",
     *,
+    tool_set: str = "dc",
     dut_path: str | Path | None = None,
     out_dir: str | Path = "traces",
 ) -> Trace:
     """Diagnose through the supplied bench and save a trace, including on LLM failure."""
+    if tool_set != "dc":
+        raise ValueError(f"Unknown tool set: {tool_set}")
     if not prompt_version.isalnum():
         raise ValueError("prompt_version must be alphanumeric")
     prompt = (
@@ -36,6 +41,7 @@ def run_agent(
     )
     system_prompt = f"{prompt.rstrip()}\n\nReference netlist:\n{reference_netlist}"
     trace = Trace(prompt_version, system_prompt, asdict(config), reference_netlist)
+    trace.tool_set = tool_set
     if dut_path is not None:
         path = Path(dut_path).resolve()
         trace.dut_netlist_path = str(path)
@@ -96,7 +102,7 @@ def run_agent(
             text_replies = 0
         else:
             text_replies += 1
-            if text_replies == 2:
+            if text_replies == TEXT_REPLY_LIMIT:
                 trace.status = "no_diagnosis"
                 break
             messages.append({"role": "user", "content": REMINDER})
