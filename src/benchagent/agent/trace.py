@@ -32,6 +32,7 @@ class Trace:
     system_prompt: str
     config: dict
     reference_netlist: str
+    tool_set: str = "dc"
     dut_netlist_path: str | None = None
     dut_netlist_sha256: str | None = None
     run_id: str = field(default_factory=lambda: uuid4().hex)

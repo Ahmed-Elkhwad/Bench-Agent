@@ -9,9 +9,12 @@ from pathlib import Path
 from time import perf_counter
 
 from benchagent.agent.loop import run_agent
-from benchagent.circuits import list_circuits, load_circuit
+from benchagent.circuits import load_circuit
 from benchagent.config import load_config
 from benchagent.eval.baseline import diagnose
+from benchagent.eval.report import compare, read_rows
+from benchagent.eval.runner import run_eval
+from benchagent.eval.scenarios import load_scenario_ids, scenario_circuit
 from benchagent.eval.scoring import score
 from benchagent.faults.generate import generate
 from benchagent.instruments.sim import sim_bench
@@ -25,7 +28,7 @@ def _baseline(scenarios: Path, out: Path) -> None:
         raise ValueError("No scenario directories found")
     rows = []
     for path in paths:
-        circuit = _scenario_circuit(path)
+        circuit = scenario_circuit(path.name)
         run_started = perf_counter()
         prediction = diagnose(circuit, (path / "dut.cir").read_text(encoding="utf-8"))
         wall_s = perf_counter() - run_started
@@ -63,13 +66,6 @@ def _baseline(scenarios: Path, out: Path) -> None:
     print(f"CSV: {out / 'baseline.csv'}")
 
 
-def _scenario_circuit(path: Path) -> str:
-    name = path.name.rsplit("-", 1)[0]
-    if name not in list_circuits():
-        raise ValueError(f"Unknown scenario circuit: {name}")
-    return name
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="benchagent")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -87,7 +83,51 @@ def main(argv: list[str] | None = None) -> int:
     baseline = commands.add_parser("baseline", help="Score the fault-dictionary baseline")
     baseline.add_argument("--scenarios", type=Path, default=Path("scenarios/generated"))
     baseline.add_argument("--out", type=Path, default=Path("docs/results/week2"))
+    evaluation = commands.add_parser("eval", help="Run a resumable scenario evaluation")
+    evaluation.add_argument("--config", type=Path, required=True)
+    evaluation.add_argument("--scenarios", type=Path, default=Path("scenarios/generated"))
+    evaluation.add_argument("--subset", type=Path)
+    evaluation.add_argument("--prompt", default="v1")
+    evaluation.add_argument("--tools", choices=["dc"], default="dc")
+    evaluation.add_argument("--repeat", type=int, default=0)
+    evaluation.add_argument("--limit", type=int)
+    evaluation.add_argument("--rerun", action="store_true")
+    evaluation.add_argument("--out", type=Path, required=True)
+    comparison = commands.add_parser("compare", help="Compare paired evaluation results")
+    comparison.add_argument("arm_a", type=Path)
+    comparison.add_argument("arm_b", type=Path)
+    comparison.add_argument(
+        "--metric", choices=["correct", "exact", "correct_tool_aware"], default="exact"
+    )
     args = parser.parse_args(argv)
+    if args.command in ("eval", "compare"):
+        try:
+            if args.command == "compare":
+                result = compare(
+                    read_rows(args.arm_a / "runs.csv"),
+                    read_rows(args.arm_b / "runs.csv"),
+                    args.metric,
+                )
+                print(json.dumps(result, indent=2))
+                return 0
+            ids = load_scenario_ids(args.scenarios, args.subset)
+            rows = run_eval(
+                load_config(args.config),
+                args.scenarios,
+                ids,
+                args.prompt,
+                args.tools,
+                args.out,
+                Path("traces/cache"),
+                OpenAICompatBackend,
+                repeat=args.repeat,
+                rerun=args.rerun,
+                limit=args.limit,
+                subset_path=args.subset,
+            )
+            return 0 if len(rows) == len(ids) else 1
+        except (OSError, ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
     if args.command == "baseline":
         try:
             _baseline(args.scenarios, args.out)
@@ -132,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Provide either --scenario or both --circuit and --dut")
     try:
         if args.scenario is not None:
-            args.circuit = _scenario_circuit(args.scenario)
+            args.circuit = scenario_circuit(args.scenario.name)
             args.dut = args.scenario / "dut.cir"
         config = load_config(args.config)
         circuit = load_circuit(args.circuit)

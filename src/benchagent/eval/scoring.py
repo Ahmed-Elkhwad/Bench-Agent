@@ -48,3 +48,12 @@ def score(diagnosis: dict | None, truth: dict) -> bool:
         _matches(diagnosis, fault, letter_only)
         for fault in [truth["fault"], *truth.get("indistinguishable_from", [])]
     )
+
+
+def exact_match(diagnosis: dict | None, truth: dict) -> bool:
+    """Match only the injected label, ignoring DC visibility and equivalents."""
+    if diagnosis is None:
+        return False
+    if truth["fault"]["type"] == "none":
+        return diagnosis.get("fault_type") == "none"
+    return _matches(diagnosis, truth["fault"], _letter_only_refs(truth["circuit"]))

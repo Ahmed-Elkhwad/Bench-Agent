@@ -103,3 +103,26 @@ def test_none_and_missing_diagnosis():
     assert not score({"fault_type": "none"}, truth())
     assert score({"fault_type": "none"}, truth(visible=False))
     assert score({"fault_type": "open", "component": "R1"}, truth(visible=False))
+
+
+def test_exact_match_injected_only():
+    import json
+    from pathlib import Path
+
+    from benchagent.eval.scoring import exact_match
+
+    for path in Path("scenarios/generated").glob("*/truth.json"):
+        truth = json.loads(path.read_text())
+        fault = truth["fault"]
+        assert exact_match({"fault_type": fault["type"], "component": fault["component"]}, truth)
+        if fault["type"] == "swapped":
+            assert exact_match(
+                {"fault_type": "swapped", "component": fault["detail"]["with"]}, truth
+            )
+        if fault["type"] != "none" and not truth["dc_visible"]:
+            assert score({"fault_type": "none"}, truth)
+            assert not exact_match({"fault_type": "none"}, truth)
+    truth = json.loads(Path("scenarios/generated/divider-006/truth.json").read_text())
+    diagnosis = {"fault_type": "short", "component": "R1"}
+    assert score(diagnosis, truth)
+    assert not exact_match(diagnosis, truth)

@@ -203,3 +203,15 @@ def test_real_ollama_tool_call():
     call = response.tool_calls[0]
     assert call.name == "measure_voltage"
     assert json.loads(call.arguments_json) == {"node": "out"}
+
+
+def test_client_reused_and_closed():
+    backend = backend_for({"content": "ok"})
+    assert backend._client is None
+    backend.chat([], [])
+    client = backend._client
+    backend.chat([], [])
+    assert backend._client is client
+    backend.close()
+    assert client.is_closed
+    assert backend._client is None

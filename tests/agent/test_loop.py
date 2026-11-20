@@ -306,3 +306,14 @@ def test_cli_llm_error_exit_and_saved_trace(monkeypatch, tmp_path, capsys):
     assert "Status: llm_error" in capsys.readouterr().out
     saved = json.loads(next((tmp_path / "results").glob("*.json")).read_text())
     assert saved["status"] == "llm_error"
+
+
+def test_unknown_tool_set_rejected_before_llm():
+    from benchagent.agent.loop import run_agent
+    from benchagent.config import RunConfig
+    from benchagent.instruments.base import Bench
+
+    with pytest.raises(ValueError, match="Unknown tool set"):
+        run_agent(
+            None, Bench(meter=None), "reference", RunConfig("unused", "test"), tool_set="full"
+        )
