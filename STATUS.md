@@ -90,7 +90,14 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 - [x] Baseline results + write-up in `docs/results/week2/` (README + baseline.csv), 2026-11-19: 60/60 scored,
   44/60 exact label (16 correct only via DC equivalence / hidden-fault `none`), 192 measurements, ~1.5 s.
   qwen3:4b preset given the same 8192 / 600 s as 8b (D-007 extended) before its first runs.
-- [ ] Owner (optional): guide Part 7 — qwen3:4b on 3 scenarios (divider, led_driver, opamp), note correct/steps/time.
+- [x] Owner: guide Part 7 — qwen3:4b (8192 tokens, temp 0) on 3 scenarios, 2026-11-19. **1/3 correct.**
+  | Scenario | Result | Steps | Meas. (baseline) | Time |
+  |---|---|---|---|---|
+  | divider-000 (R1 short) | correct, via equivalent R2 open | 2 | 1 (2) | 128 s |
+  | led_driver-002 (RB↔RLED swap) | no_diagnosis: zero tool calls, text answer "RB open", invented a measurement | 2 | 0 (5) | 268 s |
+  | opamp_noninv-011 (RG open) | no_diagnosis: zero tool calls; step 2 wrote `{"name": "submit_diagnosis", ...}` as plain text with wrong args, answer "none" (wrong) | 2 | 0 (4) | 409 s |
+  Pattern: on non-trivial circuits 4b reasons for 3–6k tokens, then answers like a quiz (`\boxed{none}`) instead of
+  calling tools; the one-reminder rule then ends the run. Not a loop bug. Traces in `traces/` (git-ignored).
 
 **Week 2 complete.** All checks in guide Part 8 hold (safety untouched: only the Day 1 commit touches it).
 
@@ -98,7 +105,9 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 1. Headline metrics: baseline is 100% → compare on measurements per scenario + exact-label accuracy (D-010 revisit).
 2. Which tools to expose (D-011): `capture_waveform` / `measure_current` are the obvious one-variable experiment —
    7 of 12 hidden faults are C1 or need non-DC tools. Hide `X1` from `measure_current`; op-amp supply current reads 0.
-3. Default iteration model (4b vs 8b) — use the Part 7 timings.
+3. Default iteration model: Part 7 says 4b is **not** viable as-is (2/3 runs made no tool calls; not faster than 8b's
+   123 s either). Candidates, one variable at a time: 8b on the same 3 scenarios first; then thinking off/limited
+   (qwen3 `/no_think`), stronger reminder or 2 reminders. Report tool-call rate (runs with ≥1 real tool call) as a metric.
 4. Suite size: 60 ⇒ ±~12 pt CI. Grow per circuit (new generator_version) or accept and only claim large effects.
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
