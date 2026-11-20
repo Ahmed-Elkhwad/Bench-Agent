@@ -1,0 +1,2 @@
+scenario_id,circuit,true_type,true_component,dc_visible,status,predicted_type,predicted_component,correct,exact,measurements,baseline_measurements,real_tool_calls,text_tool_calls,steps,prompt_tokens,completion_tokens,llm_s,tok_per_s,wall_s,repeat,model_digest,context_length,cached,trace_path
+divider-000,divider,short,R1,True,diagnosed,open,R2,True,False,2,2,3,0,3,1260,4035,181.31783899798756,22.253739743968513,181.35254416696262,0,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,16384,False,traces/20261120T041737978596Z_qwen3_8b_16af8d33.json
