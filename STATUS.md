@@ -3,7 +3,7 @@
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
 **Current phase:** Week 2 complete (Tasks 0, A–D merged, baseline results in). Next: Week 3 planning.
-**Last updated:** 2026-11-19 (Task D merged, Week 2 wrap-up)
+**Last updated:** 2026-11-19 (progress check; added Week 3 decision 5: compute budget)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -101,14 +101,20 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 
 **Week 2 complete.** All checks in guide Part 8 hold (safety untouched: only the Day 1 commit touches it).
 
-## Next (Week 3) — decide before writing the spec
-1. Headline metrics: baseline is 100% → compare on measurements per scenario + exact-label accuracy (D-010 revisit).
-2. Which tools to expose (D-011): `capture_waveform` / `measure_current` are the obvious one-variable experiment —
-   7 of 12 hidden faults are C1 or need non-DC tools. Hide `X1` from `measure_current`; op-amp supply current reads 0.
-3. Default iteration model: Part 7 says 4b is **not** viable as-is (2/3 runs made no tool calls; not faster than 8b's
-   123 s either). Candidates, one variable at a time: 8b on the same 3 scenarios first; then thinking off/limited
-   (qwen3 `/no_think`), stronger reminder or 2 reminders. Report tool-call rate (runs with ≥1 real tool call) as a metric.
-4. Suite size: 60 ⇒ ±~12 pt CI. Grow per circuit (new generator_version) or accept and only claim large effects.
+## Next (Week 3) — eval runner, iteration model, current + waveform tools
+Planned 2026-11-19. Owner chose: 8b default + test 4b no-think; keep the 60 + a 15-scenario dev subset; scope A → B → C.
+Spec `docs/specs/week3.md`, guide `docs/week3-guide.md`, dev subset `scenarios/dev-v1.txt`.
+D-015 (metrics, dev subset, iteration model) accepted. D-016 (tool set `full`, prompt v2, tool-aware scoring,
+full-tool baseline) **proposed: owner to accept before Task C**. D-010/D-011 annotated.
+- [ ] Owner: accept D-016 (guide Part 2).
+- [ ] Codex Task A: `benchagent eval` + cache + `exact_match` + metrics summary + reuse one httpx.Client.
+- [ ] Codex Task B: `think` config flag (verify Ollama field with curl first) + no-think presets; owner runs 4 dev arms;
+      fill D-015 outcome.
+- [ ] Codex Task C: `measure_current`/`capture_waveform` (21-point resample, hide `X*`), prompt v2, visibility +
+      `score_tool_aware`, `baseline --tools full`; owner runs C0/C1 on all 60 overnight.
+- [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
+Deferred to Week 4: growing the suite (new generator_version), recomputing `indistinguishable_from` for full tools,
+a second reminder / prompt tweaks for 4b, hosted models.
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
