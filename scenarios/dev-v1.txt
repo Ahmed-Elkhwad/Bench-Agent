@@ -1,0 +1,18 @@
+# Week 3 dev subset v1 (D-015): 3 scenarios per circuit, for quick iteration only.
+# Picked by hand after seeing Week 2 results, so never report claims on it; claims use all 60.
+# Covers: 3 healthy, 4 of the 7 hidden (non-DC-visible) faults, every fault type, the 3 Part 7 scenarios.
+divider-000
+divider-001
+divider-002
+led_driver-002
+led_driver-005
+led_driver-009
+opamp_noninv-007
+opamp_noninv-009
+opamp_noninv-011
+rc_filter-002
+rc_filter-003
+rc_filter-008
+regulator-004
+regulator-007
+regulator-009

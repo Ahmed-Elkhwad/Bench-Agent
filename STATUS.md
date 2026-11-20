@@ -3,7 +3,7 @@
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
 **Current phase:** Week 2 complete (Tasks 0, A–D merged, baseline results in). Next: Week 3 planning.
-**Last updated:** 2026-11-19 (Task D merged, Week 2 wrap-up)
+**Last updated:** 2026-11-19 (progress check; added Week 3 decision 5: compute budget)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -101,14 +101,22 @@ Day 1 checklist: all items complete (install, repo + CI green, models D-004, MCP
 
 **Week 2 complete.** All checks in guide Part 8 hold (safety untouched: only the Day 1 commit touches it).
 
-## Next (Week 3) — decide before writing the spec
-1. Headline metrics: baseline is 100% → compare on measurements per scenario + exact-label accuracy (D-010 revisit).
-2. Which tools to expose (D-011): `capture_waveform` / `measure_current` are the obvious one-variable experiment —
-   7 of 12 hidden faults are C1 or need non-DC tools. Hide `X1` from `measure_current`; op-amp supply current reads 0.
-3. Default iteration model: Part 7 says 4b is **not** viable as-is (2/3 runs made no tool calls; not faster than 8b's
-   123 s either). Candidates, one variable at a time: 8b on the same 3 scenarios first; then thinking off/limited
-   (qwen3 `/no_think`), stronger reminder or 2 reminders. Report tool-call rate (runs with ≥1 real tool call) as a metric.
-4. Suite size: 60 ⇒ ±~12 pt CI. Grow per circuit (new generator_version) or accept and only claim large effects.
+## Next (Week 3) — eval runner, iteration model, scope + current tools
+Planned 2026-11-19. Owner chose: 8b default + test 4b no-think; keep the 60 + a 15-scenario dev subset; scope A → B → C.
+Plan reviewed by a second Claude session (12 items); owner accepted the recommended set, with item 9 changed (speed =
+completion tokens ÷ D-004 tok/s, not raw tokens). Spec `docs/specs/week3.md`, guide `docs/week3-guide.md` (the owner
+follows only the guide), dev subset `scenarios/dev-v1.txt`. D-015 and D-016 accepted.
+Key finding from the review: Week 2 Part 7 4b failures likely came from context overflow (failing runs used 6.3–6.8k
+tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs at `OLLAMA_CONTEXT_LENGTH=16384`.
+- [ ] Owner: guide Part 1 — merge `week3-plan`, set context 16k, re-check 4b on the 3 Part 7 scenarios.
+- [ ] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
+      (digest + context warning), `exact_match`, tok/s, one httpx.Client.
+- [ ] Codex Task B: `think` flag (verify Ollama field with curl first) + no-think presets; owner runs 5 dev arms
+      (incl. 8b repeat = noise floor); fill D-015 outcome + 1c results.
+- [ ] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
+      `baseline --tools scope|full`; owner runs C0–C2 on all 60 overnight.
+- [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
+Deferred to Week 4: see D-015 "Deferred" list.
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.

@@ -82,11 +82,14 @@ Why · alternatives rejected · what would make us revisit.
 - Rejected: node-deviation heuristic only (too weak to be a meaningful reference).
 - Revisit if: it is ~100% on everything and makes accuracy comparisons uninformative — then report measurements and
   non-DC-visible scenarios as the main comparison.
+- 2026-11-19: revisit case hit (60/60). Week 3 headline metrics set in D-015.
 
 **D-011 — Agent tools stay frozen during Week 2** · 2026-11-17 · accepted (2026-11-18)
 - Why: `measure_current` / `capture_waveform` are implemented in the `Meter` / `Scope` roles (D-012), but exposing them to the agent is a
   Week 3 one-variable experiment; adding them now would mix two changes.
 - Revisit: Week 3 planning.
+- 2026-11-19: Week 3 planning done. The tools are exposed as an experiment in spec Task C (D-016); the `dc` tool set keeps the
+  frozen behaviour.
 
 **D-012 — Split `Instrument` into three roles: `PowerSupply`, `Meter`, `Scope`, grouped in a `Bench`** · 2026-11-17 · accepted
 - Why: the real lab has separate boxes (supply, DMM, scope), possibly from different brands. One `Instrument` class
@@ -126,3 +129,51 @@ Why · alternatives rejected · what would make us revisit.
   correct only via these rules (`docs/results/week2/README.md`). Week 3 should report exact-label accuracy alongside.
 - Revisit if: non-DC tools are given to the agent (Week 3+, D-011) — hidden faults then become visible, and accepting
   `none` should depend on which tools were available.
+
+**D-015 — Week 3 metrics, dev subset, iteration model, context window** · 2026-11-19 · accepted
+- Metrics (D-010 revisit: baseline is at 100%): report **scored acc.** (D-014) and **exact acc.** (injected fault only)
+  side by side, plus **tool-call rate** (runs with ≥ 1 parsed tool call), diagnosed rate, mean measurements vs the
+  baseline's, **meas. ratio** on correct runs, tokens, tok/s and wall time. Wilson 95% intervals on overall accuracy;
+  paired comparisons with an exact McNemar test (`benchagent compare`).
+- Suite: the frozen 60 stay the exam for claims. `scenarios/dev-v1.txt` (15 = 3 per circuit, chosen by hand: 3
+  healthy, 4 of the 7 hidden faults, every fault type, the 3 Week 2 Part 7 scenarios) is for iteration only, and
+  claims are never made on it.
+- Context window: Ollama runs with `OLLAMA_CONTEXT_LENGTH=16384`. Evidence: in Week 2 Part 7 the two failing 4b runs
+  used 6,812 and 6,317 tokens on step 1 (over a 4096 default), the one success used 3,638, and every Week 1 8b step was
+  under 4096. So "4b is not viable" may have been a context overflow. The runner records the context length and warns
+  below 16384. 16k ≈ +2 GB of KV cache for 8b, which fits in 16 GB; don't go to 32k.
+- Cache key covers everything that defines a run: DUT + circuit files, config, Ollama model digest, prompt + sha,
+  tool schemas, loop constants, repeat index. `--repeat 1` gives an independent sample for the noise floor.
+- Iteration model: qwen3:8b with thinking stays the default. Spec Task B tests 4b/8b × thinking on/off on the dev
+  subset, plus a repeat of 8b-think. Rule: qualify with tool-call rate ≥ 14/15 and **exact** acc. no more than 2 below
+  8b-think (scored acc. gives 7 of 15 dev scenarios away for `none`); pick the fastest by mean completion tokens ÷ the
+  model's D-004 tok/s (wall time is skewed by thermal throttling on later arms). If the repeat flips more than 2
+  scenarios, the margin is noise: prefer 8b-think.
+  Outcome: _fill in after Task B_.
+- Deferred to Week 4 planning (pick at most two; suite growth first): growing the suite (new generator_version), a
+  second reminder or other loop/prompt changes for 4b, the `/no_think` prompt suffix, hosted free-tier models,
+  supply-current readback as its own tool. Cut from Week 4: the planned "stronger reminder" tweak, unless Task B still
+  shows text-only tool calls at 16k context.
+- Rejected: hosted models for iteration now (rate limits, not local); growing the suite now (5–17 h per 8b config).
+- Revisit if: the dev subset and full-60 results disagree on the direction of an effect, or a full run no longer fits
+  overnight.
+
+**D-016 — Tool sets `dc` / `scope` / `full`; tool-aware scoring; tool-matched baselines** · 2026-11-19 · accepted
+- Experiment: prompt v2 (v1 with "measuring node voltages" → "taking measurements with the tools"), qwen3:8b, all 60,
+  three arms: `dc`, `scope` (+ `capture_waveform`), `full` (+ `measure_current`). v2 keeps the prompt identical across
+  arms. v1 results stay valid as-is.
+- Why split `scope` from `full`: on a real board a scope probe is as easy as a DMM probe, but in-line current means
+  cutting the circuit. `scope` is the result that carries over to the real bench (Week 5/6).
+- Waveforms are resampled to 21 points. `X*` instances are hidden from `measure_current`. A tool set that needs a
+  missing bench role fails before the run. Agent tools check types only; limits stay in the backend / `safety/`.
+- Scoring: `score_tool_aware` uses equivalents and visibility computed at run time for the arm's tool set
+  (`eval/visibility.py`, fixed 10 ms / 10 µs window), never written into the frozen suite. D-014 scored acc. and exact
+  acc. are reported alongside, so Week 2 numbers stay comparable.
+- Tool-matched fault-dictionary baselines (`scope`, `full`) are added; measurement ratios are reported against both the
+  DC baseline and the tool-matched one (D-010: don't compare only against a DC-blind reference).
+- Real-hardware note (no Week 3 code): in the sim, `capture_waveform` is a power-on step. On the real bench that means
+  supply output off → arm the scope → output on, all through the safety-wrapped `PowerSupply`. That is a power cycle
+  per capture, so Week 5 must decide whether the agent may trigger it and how often.
+- Rejected: changing v1 in place (breaks comparability with Week 2/Part 7); rewriting `indistinguishable_from` in the
+  scenario files (would break D-009).
+- Revisit if: the fixed window is clearly wrong for a circuit (report it; don't tune per circuit to make faults appear).
