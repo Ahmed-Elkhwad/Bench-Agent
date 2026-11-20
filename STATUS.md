@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 3 in progress (Part 1 done; Task A in review as PR #12).
-**Last updated:** 2026-11-19 (reviewed Week 3 Task A, PR #12)
+**Current phase:** Week 3 in progress (Part 1 done; Task A merged; next: Task B (guide Part 3)).
+**Last updated:** 2026-11-19 (Week 3 Task A merged, PR #12)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -118,12 +118,12 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       | opamp_noninv-011 | correct (RF short ≡ RG open) | 2 | 371 s |
       Conclusion: the Week 2 "4b not viable" was mostly context overflow. Remaining 4b weakness = stopping after too few
       measurements; 4b is not much faster than 8b because it thinks 5–7k tokens per step (Task B's no-think arms test this).
-- [~] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
-      (digest + context warning), `exact_match`, tok/s, one httpx.Client. PR #12 open, reviewed by Claude 2026-11-19:
+- [x] Codex Task A: `eval` + `compare` (McNemar), cache (full fingerprint incl. model digest, `--repeat`), server info
+      (digest + context warning), `exact_match`, tok/s, one httpx.Client. Merged PR #12 (b60b3cc), 2026-11-19. Reviewed by Claude:
       232 passed, 1 deselected; ruff clean; CI green; no safety/scenario/dep changes; matches spec. Smoke run on the Mac:
       divider-000 (R1 short) → `open R2`, scored correct / not exact, 2 meas., 4035 completion tokens, 22.3 tok/s,
       181 s; digest + context 16384 in the header; second invocation `cached`.
-      Review fix (local, not yet pushed): cache key now includes `scenario_id`. `rc_filter-001` (RL short) and
+      Review fix in the PR (410685c): cache key now includes `scenario_id`. `rc_filter-001` (RL short) and
       `rc_filter-007` (C1 short) have byte-identical `dut.cir`, so without it -007 reused -001's row (wrong truth,
       wrong `exact`) on full-60 runs. Regression test added.
       Minor, left as-is: `--limit` exits 1 (incomplete selection; literal spec reading); a model missing from
