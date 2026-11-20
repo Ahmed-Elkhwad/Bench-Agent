@@ -166,16 +166,21 @@ context length, and pytest + ruff pass. PR description: the summary for the 1-sc
 Question: can a faster setup replace qwen3:8b with thinking for day-to-day iteration without losing tool use? (D-015)
 
 ### Code (small)
-- `RunConfig.think: bool | None = None`. `None` = send nothing (current behaviour). `False`/`True` = ask the server to
-  turn thinking off/on.
-- **Check before coding** how Ollama's OpenAI-compatible `/v1/chat/completions` endpoint accepts this. Try with `curl`
-  against `qwen3:4b`: (a) top-level `"think": false`, (b) `"reasoning_effort": "none"`. Use the first one that
-  measurably works (no `reasoning` in the reply and far fewer completion tokens on the same prompt). Write the
-  curl commands and their results in the PR description. If neither works, stop and report. Don't fall back to a
-  `/no_think` prompt suffix; that would be a prompt change (a different variable).
-- New configs: `configs/ollama-qwen3-4b-nothink.toml`, `configs/ollama-qwen3-8b-nothink.toml` (copy the existing
-  preset + `think = false`). Keep `max_tokens = 8192`, `timeout_s = 600` so the budget stays the same.
-- Tests: payload contains the chosen field only when `think` is not `None`; unknown-key rejection still works.
+- `RunConfig.think: bool | None = None`. `None` = send nothing (current behaviour). `False` → payload gets
+  `"reasoning_effort": "none"`; `True` → `"reasoning_effort": "medium"`.
+- **Already checked (2026-11-19, Ollama 0.40.16, first Codex attempt + Claude).** On `/v1/chat/completions`, a
+  top-level `"think": false` is ignored. `"reasoning_effort": "none"` works on `qwen3:8b` (423 → 4 completion tokens
+  on "What is 17 times 23?", no `reasoning` field); `low`/`medium`/`high` all behave like the default (thinking on).
+  Local `qwen3:4b` is Qwen3-4B-**Thinking**-2507 (same weights as the `qwen3:4b-thinking` tag, 262k context, template
+  always opens `<think>`), so nothing turns its thinking off. Before coding, re-run one curl against `qwen3:8b` with
+  `"reasoning_effort": "none"` to confirm, and put the command and result in the PR description. Don't use a
+  `/no_think` prompt suffix (a prompt change = a different variable).
+- New config: `configs/ollama-qwen3-8b-nothink.toml` (copy the 8b preset + `think = false`). B3 needs no code: it uses
+  `configs/ollama-qwen3-4b-instruct.toml` (already on main) = the 4b preset with `model = "qwen3:4b-instruct"` (Qwen3-4B-Instruct-2507,
+  the non-thinking sibling of the same base; no `think` key). Keep `max_tokens = 8192`, `timeout_s = 600` in both so
+  the budget stays the same.
+- Tests: payload contains `reasoning_effort` only when `think` is not `None`, with the right value for each; unknown-key
+  rejection still works.
 
 ### Runs (the owner runs these on the Mac; dev subset, prompt v1, tools dc, context 16384)
 | Arm | Config | Repeat | Out |
@@ -183,17 +188,18 @@ Question: can a faster setup replace qwen3:8b with thinking for day-to-day itera
 | B1 | `ollama-qwen3-8b.toml` | 0 | `docs/results/week3/dev-8b-think` |
 | B1-r1 | `ollama-qwen3-8b.toml` | 1 | `docs/results/week3/dev-8b-think-r1` |
 | B2 | `ollama-qwen3-4b.toml` | 0 | `docs/results/week3/dev-4b-think` |
-| B3 | `ollama-qwen3-4b-nothink.toml` | 0 | `docs/results/week3/dev-4b-nothink` |
+| B3 | `ollama-qwen3-4b-instruct.toml` | 0 | `docs/results/week3/dev-4b-instruct` |
 | B4 | `ollama-qwen3-8b-nothink.toml` | 0 | `docs/results/week3/dev-8b-nothink` |
 
-B1 vs B1-r1 = noise floor (how many scenarios flip with no change at all). B2 vs B3 and B1 vs B4 isolate thinking;
+B1 vs B1-r1 = noise floor (how many scenarios flip with no change at all). B1 vs B4 isolates thinking; B2 vs B3 is
+thinking vs instruct fine-tune of the same 4b base (two models, not one switch, so it doesn't isolate thinking alone);
 B1 vs B2 isolates model size.
 
 ### Decision rule (write the outcome into D-015)
 An arm qualifies if tool-call rate ≥ 14/15 **and** exact acc. is no more than 2 scenarios below B1. (Exact, not
 scored: 7 of the 15 dev scenarios accept `none` under D-014, so scored acc. rewards a model that gives up.)
 Among qualifying arms, pick the fastest by **estimated time** = mean completion tokens ÷ that model's tok/s from D-004
-(8b 23.1, 4b 44.4). Raw wall time is reported but not used, because later arms run on a hotter laptop. If no arm
+(8b 23.1, 4b 44.4; use 44.4 for 4b-instruct too, measured 45.1). Raw wall time is reported but not used, because later arms run on a hotter laptop. If no arm
 qualifies, 8b-think stays. If B1 vs B1-r1 flips more than 2 scenarios, the "2 below B1" margin is inside the noise:
 say so in D-015 and prefer B1. With n = 15 this only decides what to iterate with; Task C's claims use all 60 on
 8b-think regardless.

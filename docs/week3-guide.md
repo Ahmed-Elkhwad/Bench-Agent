@@ -183,14 +183,15 @@ cat /tmp/smoke/summary.md
 ## Part 3: Task B, which model to develop with (Codex → Claude → you)
 
 **What it builds:** a `think = false` setting that turns off qwen3's long "thinking out loud" before it answers, plus
-two config files that use it. Codex first tests with `curl` which setting Ollama actually honours. If none works, it
-stops and reports instead of guessing.
+two config files. Your `qwen3:4b` turned out to be a thinking-only model (Qwen3-4B-Thinking-2507), so its no-think
+arm uses the separate `qwen3:4b-instruct` model instead (already pulled, 2026-11-19). If you ever reinstall:
+`ollama pull qwen3:4b-instruct`.
 
 **Codex prompt:**
 ```
 Read AGENTS.md and docs/specs/week3.md. Do Task B only (decision D-015 in docs/decisions.md).
 Create branch week3-task-b from an up-to-date main.
-Before coding, test the think setting with curl against localhost:11434 as the spec says, and put the curl commands and results in the PR description.
+Before coding, re-run the one confirming curl against qwen3:8b from the spec, and put the command and result in the PR description.
 Before finishing, run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .` and fix failures.
 Then commit, push, and open a PR with `gh pr create`, titled "Week 3 Task B: think flag + no-think presets".
 Never modify src/benchagent/safety/, tests/safety/ or scenarios/generated/.
@@ -202,7 +203,7 @@ scenarios. Paste all five lines at once; each starts when the previous one finis
 caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-8b.toml --subset scenarios/dev-v1.txt --out docs/results/week3/dev-8b-think
 caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-8b.toml --subset scenarios/dev-v1.txt --repeat 1 --out docs/results/week3/dev-8b-think-r1
 caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-4b.toml --subset scenarios/dev-v1.txt --out docs/results/week3/dev-4b-think
-caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-4b-nothink.toml --subset scenarios/dev-v1.txt --out docs/results/week3/dev-4b-nothink
+caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-4b-instruct.toml --subset scenarios/dev-v1.txt --out docs/results/week3/dev-4b-instruct
 caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-8b-nothink.toml --subset scenarios/dev-v1.txt --out docs/results/week3/dev-8b-nothink
 ```
 
@@ -211,7 +212,7 @@ caffeinate -i uv run benchagent eval --config configs/ollama-qwen3-8b-nothink.to
 | B1 `dev-8b-think` | 8b | on | the reference |
 | B1-r1 `dev-8b-think-r1` | 8b | on, run again | B1: noise floor |
 | B2 `dev-4b-think` | 4b | on | B1: model size |
-| B3 `dev-4b-nothink` | 4b | off | B2: thinking |
+| B3 `dev-4b-instruct` | 4b-instruct | none (instruct model) | B2: thinking vs instruct |
 | B4 `dev-8b-nothink` | 8b | off | B1: thinking |
 
 If one stops partway, run the same line again; it continues from the cache. Leave the laptop alone meanwhile.

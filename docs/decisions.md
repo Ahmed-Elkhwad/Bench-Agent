@@ -149,6 +149,12 @@ Why · alternatives rejected · what would make us revisit.
   8b-think (scored acc. gives 7 of 15 dev scenarios away for `none`); pick the fastest by mean completion tokens ÷ the
   model's D-004 tok/s (wall time is skewed by thermal throttling on later arms). If the repeat flips more than 2
   scenarios, the margin is noise: prefer 8b-think.
+  Amended 2026-11-19 (owner, after Task B's first attempt stopped): local `qwen3:4b` is Qwen3-4B-Thinking-2507
+  (thinking-only), so "4b no-think" can't be a switch. B3 uses `qwen3:4b-instruct` (Instruct-2507, same base, 45.1
+  tok/s ≈ D-004's 44.4) instead; B2 vs B3 is read as thinking vs instruct fine-tune, not a pure thinking effect. Thinking
+  off for 8b = `"reasoning_effort": "none"` (top-level `"think": false` is ignored by Ollama's `/v1` endpoint). Week 2
+  Part 7 and the Part 1 re-check ran the thinking-2507 model too; their conclusions stand. Rejected: dropping B3 (the
+  fastest candidate would go untested).
   Outcome: _fill in after Task B_.
 - Deferred to Week 4 planning (pick at most two; suite growth first): growing the suite (new generator_version), a
   second reminder or other loop/prompt changes for 4b, the `/no_think` prompt suffix, hosted free-tier models,

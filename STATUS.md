@@ -2,7 +2,7 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 3 in progress (Part 1 done; Task A merged; next: Task B (guide Part 3)).
+**Current phase:** Week 3 in progress (Part 1 done; Task A merged; Task B ready to re-run (guide Part 3, spec amended)).
 **Last updated:** 2026-11-19 (Week 3 Task A merged, PR #12)
 
 ## Done
@@ -128,8 +128,11 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       wrong `exact`) on full-60 runs. Regression test added.
       Minor, left as-is: `--limit` exits 1 (incomplete selection; literal spec reading); a model missing from
       `/api/tags` gives `digest = None` silently instead of an error; header prints `context_length: [16384]` as a list.
-- [ ] Codex Task B: `think` flag (verify Ollama field with curl first) + no-think presets; owner runs 5 dev arms
-      (incl. 8b repeat = noise floor); fill D-015 outcome + 1c results.
+- [ ] Codex Task B: `think` flag + 8b no-think preset; owner runs 5 dev arms (incl. 8b repeat = noise floor); fill
+      D-015 outcome + results. First attempt (2026-11-19) correctly stopped: neither field disabled thinking on
+      `qwen3:4b`. Claude found why: local `qwen3:4b` = Qwen3-4B-Thinking-2507 (thinking-only); on 8b,
+      `"reasoning_effort": "none"` works (423 → 4 tokens), `"think": false` is ignored. Owner chose B3 =
+      `qwen3:4b-instruct` (pulled; tools ok, no reasoning, 45.1 tok/s, ctx 16384). Spec, guide Part 3 and D-015 amended.
 - [ ] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
       `baseline --tools scope|full`; owner runs C0–C2 on all 60 overnight.
 - [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
