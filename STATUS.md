@@ -2,8 +2,8 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 3 in progress (Part 1 done; Task A merged; Task B ready to re-run (guide Part 3, spec amended)).
-**Last updated:** 2026-11-19 (Week 3 Task A merged, PR #12)
+**Current phase:** Week 3 in progress (Part 1 done; Task B code merged; owner runs the 5 dev arms (guide Part 3)).
+**Last updated:** 2026-12-01 (Week 3 Task B code merged, PR #13)
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -128,11 +128,15 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       wrong `exact`) on full-60 runs. Regression test added.
       Minor, left as-is: `--limit` exits 1 (incomplete selection; literal spec reading); a model missing from
       `/api/tags` gives `digest = None` silently instead of an error; header prints `context_length: [16384]` as a list.
-- [ ] Codex Task B: `think` flag + 8b no-think preset; owner runs 5 dev arms (incl. 8b repeat = noise floor); fill
+- [~] Codex Task B: `think` flag + 8b no-think preset; owner runs 5 dev arms (incl. 8b repeat = noise floor); fill
       D-015 outcome + results. First attempt (2026-11-19) correctly stopped: neither field disabled thinking on
       `qwen3:4b`. Claude found why: local `qwen3:4b` = Qwen3-4B-Thinking-2507 (thinking-only); on 8b,
       `"reasoning_effort": "none"` works (423 → 4 tokens), `"think": false` is ignored. Owner chose B3 =
       `qwen3:4b-instruct` (pulled; tools ok, no reasoning, 45.1 tok/s, ctx 16384). Spec, guide Part 3 and D-015 amended.
+      Code merged PR #13, 2026-12-01. Reviewed by Claude: 237 passed, 1 deselected; ruff clean; CI green; no safety/
+      scenario/dep changes. `think` false/true → `reasoning_effort` none/medium; None sends nothing. Note: `think` is a
+      new `RunConfig` field, so every cache key changed (only the Task A smoke entry was cached); any future config field
+      does the same. **Next: owner runs the 5 arms (guide Part 3), then Claude picks the winner.**
 - [ ] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
       `baseline --tools scope|full`; owner runs C0–C2 on all 60 overnight.
 - [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
