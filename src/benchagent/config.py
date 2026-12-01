@@ -15,6 +15,7 @@ class RunConfig:
     max_tokens: int = 1024
     timeout_s: float = 120.0
     max_steps: int = 15
+    think: bool | None = None
 
 
 def load_config(path: str | Path) -> RunConfig:

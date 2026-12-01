@@ -41,7 +41,8 @@ def test_backend_is_abstract():
         LLMBackend()
 
 
-def test_plain_reply_and_request():
+@pytest.mark.parametrize("think,effort", [(None, None), (False, "none"), (True, "medium")])
+def test_plain_reply_and_request(think, effort):
     raw = {
         "choices": [{"message": {"content": "Measure out."}}],
         "usage": {"prompt_tokens": 17, "completion_tokens": 4},
@@ -53,7 +54,7 @@ def test_plain_reply_and_request():
         assert request.extensions["timeout"] == dict.fromkeys(
             ["connect", "read", "write", "pool"], 7.0
         )
-        assert json.loads(request.content) == {
+        expected = {
             "model": "test-model",
             "messages": MESSAGES,
             "tools": TOOLS,
@@ -61,6 +62,9 @@ def test_plain_reply_and_request():
             "seed": 42,
             "max_tokens": 55,
         }
+        if effort is not None:
+            expected["reasoning_effort"] = effort
+        assert json.loads(request.content) == expected
         return httpx.Response(200, json=raw)
 
     config = RunConfig(
@@ -70,6 +74,7 @@ def test_plain_reply_and_request():
         seed=42,
         max_tokens=55,
         timeout_s=7.0,
+        think=think,
     )
     response = OpenAICompatBackend(config, httpx.MockTransport(handle)).chat(MESSAGES, TOOLS)
     assert response.content == "Measure out."
