@@ -38,6 +38,8 @@ class OpenAICompatBackend(LLMBackend):
             "seed": self.config.seed,
             "max_tokens": self.config.max_tokens,
         }
+        if self.config.think is not None:
+            payload["reasoning_effort"] = "medium" if self.config.think else "none"
         started = perf_counter()
         try:
             if self._client is None:

@@ -1,6 +1,6 @@
 """Configuration loading needs no server or credentials."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import pytest
 
@@ -19,6 +19,21 @@ def test_shipped_configs_and_defaults(size):
     assert RunConfig("unused", "unused").timeout_s == 120.0
     assert config.max_steps == 15
     assert config.api_key_env is None
+    assert config.think is None
+
+
+def test_nothink_preset_keeps_8b_budget():
+    original = load_config("configs/ollama-qwen3-8b.toml")
+    assert load_config("configs/ollama-qwen3-8b-nothink.toml") == replace(original, think=False)
+
+
+@pytest.mark.parametrize("think", [False, True])
+def test_think_setting_loads(tmp_path, think):
+    path = tmp_path / "run.toml"
+    path.write_text(
+        f'base_url = "http://localhost"\nmodel = "test"\nthink = {str(think).lower()}\n'
+    )
+    assert load_config(path).think is think
 
 
 def test_all_settings_round_trip(tmp_path):
@@ -32,8 +47,14 @@ def test_all_settings_round_trip(tmp_path):
         max_tokens=2000,
         timeout_s=3.0,
         max_steps=8,
+        think=False,
     )
-    path.write_text("\n".join(f"{key} = {value!r}" for key, value in values.items()))
+    path.write_text(
+        "\n".join(
+            f"{key} = {str(value).lower() if isinstance(value, bool) else repr(value)}"
+            for key, value in values.items()
+        )
+    )
     assert asdict(load_config(path)) == values
 
 
