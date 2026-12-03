@@ -57,3 +57,13 @@ def exact_match(diagnosis: dict | None, truth: dict) -> bool:
     if truth["fault"]["type"] == "none":
         return diagnosis.get("fault_type") == "none"
     return _matches(diagnosis, truth["fault"], _letter_only_refs(truth["circuit"]))
+
+
+def score_tool_aware(
+    diagnosis: dict | None, truth: dict, tool_set: str, visible: bool, equivalents: list[dict]
+) -> bool:
+    """Apply D-014 using runtime visibility and equivalents for the available tools."""
+    from benchagent.agent.tools import tools_for
+
+    tools_for(tool_set)
+    return score(diagnosis, {**truth, "dc_visible": visible, "indistinguishable_from": equivalents})

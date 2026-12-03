@@ -90,12 +90,12 @@ class SimBackend(PowerSupply, Meter, Scope):
         )
         components = _components(dut_netlist)
         self._probe_elements = (
-            {name for name in components if not name.startswith(("ropen_", "rshort_"))}
+            {name for name in components if not name.startswith(("x", "ropen_", "rshort_"))}
             if probe_elements is None
             else {
                 name.lower()
                 for name in probe_elements
-                if not name.lower().startswith(("ropen_", "rshort_"))
+                if not name.lower().startswith(("x", "ropen_", "rshort_"))
             }
         )
         self._supply = supply.lower() if supply is not None else None
@@ -209,6 +209,15 @@ class SimBackend(PowerSupply, Meter, Scope):
         volts = self._supply_volts if self._output_enabled else 0.0
         self._dut_netlist = self._with_supply(f"DC {volts:.17g}")
         self._op = None
+
+
+def exposed_elements(reference_netlist: str) -> tuple[str, ...]:
+    """Only reference top-level parts with a scalar current, never fault helpers."""
+    return tuple(
+        name
+        for name in _components(reference_netlist)
+        if not name.startswith(("x", "ropen_", "rshort_"))
+    )
 
 
 def sim_bench(dut_netlist: str, **kwargs: Any) -> Bench:

@@ -7,7 +7,7 @@ from importlib.resources import files
 from pathlib import Path
 from time import perf_counter
 
-from benchagent.agent.tools import TOOLS, AgentTools
+from benchagent.agent.tools import AgentTools, tools_for
 from benchagent.agent.trace import Step, Trace, save_trace, utc_now
 from benchagent.config import RunConfig
 from benchagent.instruments.base import Bench
@@ -30,8 +30,8 @@ def run_agent(
     out_dir: str | Path = "traces",
 ) -> Trace:
     """Diagnose through the supplied bench and save a trace, including on LLM failure."""
-    if tool_set != "dc":
-        raise ValueError(f"Unknown tool set: {tool_set}")
+    schemas = tools_for(tool_set)
+    agent_tools = AgentTools(bench, reference_netlist, tool_set)
     if not prompt_version.isalnum():
         raise ValueError("prompt_version must be alphanumeric")
     prompt = (
@@ -50,14 +50,14 @@ def run_agent(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": "Diagnose this board."},
     ]
-    agent_tools = AgentTools(bench, reference_netlist)
     text_replies = 0
     measurements = 0
+    counts = {"measure_voltage": 0, "capture_waveform": 0, "measure_current": 0}
     started = perf_counter()
     for _ in range(config.max_steps):
         call_started = perf_counter()
         try:
-            reply = backend.chat(messages, TOOLS)
+            reply = backend.chat(messages, schemas)
         except LLMError as exc:
             trace.steps.append(Step(error=str(exc), latency_s=perf_counter() - call_started))
             trace.status = "llm_error"
@@ -89,6 +89,8 @@ def run_agent(
                 outcome = agent_tools.execute(call)
                 result = outcome.result
                 measurements += outcome.measurements
+                if call.name in counts:
+                    counts[call.name] += outcome.measurements
                 if outcome.diagnosis is not None:
                     trace.diagnosis = outcome.diagnosis
                     trace.status = "diagnosed"
@@ -110,6 +112,9 @@ def run_agent(
     trace.totals = {
         "steps": len(trace.steps),
         "measurements": measurements,
+        "n_voltage": counts["measure_voltage"],
+        "n_waveform": counts["capture_waveform"],
+        "n_current": counts["measure_current"],
         "prompt_tokens": sum(step.prompt_tokens or 0 for step in trace.steps),
         "completion_tokens": sum(step.completion_tokens or 0 for step in trace.steps),
         "wall_s": perf_counter() - started,

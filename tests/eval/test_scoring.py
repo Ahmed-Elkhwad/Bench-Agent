@@ -126,3 +126,25 @@ def test_exact_match_injected_only():
     diagnosis = {"fault_type": "short", "component": "R1"}
     assert score(diagnosis, truth)
     assert not exact_match(diagnosis, truth)
+
+
+def test_tool_aware_hidden_fault_and_new_equivalents():
+    from benchagent.eval.scoring import score_tool_aware
+
+    truth = {
+        "circuit": "rc_filter",
+        "fault": {"type": "open", "component": "C1"},
+        "dc_visible": False,
+        "indistinguishable_from": [{"type": "wrong_value", "component": "R1"}],
+    }
+    none = {"fault_type": "none"}
+    old_equivalent = {"fault_type": "wrong_value", "component": "R1"}
+    assert score(none, truth) and score(old_equivalent, truth)
+    assert not score_tool_aware(none, truth, "scope", True, [])
+    assert not score_tool_aware(old_equivalent, truth, "scope", True, [])
+    assert score_tool_aware(none, truth, "scope", False, [])
+    assert score_tool_aware({"fault_type": "open", "component": "C1"}, truth, "scope", True, [])
+    healthy = {**truth, "fault": {"type": "none", "component": ""}}
+    assert not score_tool_aware(
+        old_equivalent, healthy, "full", False, [truth["indistinguishable_from"][0]]
+    )

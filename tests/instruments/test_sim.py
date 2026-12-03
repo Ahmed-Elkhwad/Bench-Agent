@@ -238,7 +238,7 @@ def test_fault_helpers_and_subcircuit_devices_stay_hidden():
     with pytest.raises(UnknownElementError) as exc:
         opamp.measure_current("r.x1.rin")
     assert "rin" not in exc.value.valid_elements
-    with pytest.raises(ValueError, match="Current unavailable"):
+    with pytest.raises(UnknownElementError, match="Unknown element"):
         opamp.measure_current("X1")
 
 
