@@ -248,7 +248,8 @@ def test_cli_summary_and_trace(monkeypatch, tmp_path, capsys):
     supplied_netlists = []
     meter = FakeMeter()
 
-    def make_bench(netlist, *, probe_nodes, supply):
+    def make_bench(netlist, *, probe_nodes, probe_elements, supply):
+        assert probe_elements == ("v1", "r1", "r2")
         assert supply == "V1"
         assert probe_nodes == ("in", "out")
         supplied_netlists.append(netlist)
@@ -315,5 +316,5 @@ def test_unknown_tool_set_rejected_before_llm():
 
     with pytest.raises(ValueError, match="Unknown tool set"):
         run_agent(
-            None, Bench(meter=None), "reference", RunConfig("unused", "test"), tool_set="full"
+            None, Bench(meter=None), "reference", RunConfig("unused", "test"), tool_set="unknown"
         )

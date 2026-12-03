@@ -61,6 +61,9 @@ def setup(tmp_path, monkeypatch):
             )
         )
     monkeypatch.setattr(runner, "sim_bench", lambda *a, **kw: Bench(meter=None))
+    monkeypatch.setattr(
+        runner, "visibility", lambda truth, *a: {"visible": truth["dc_visible"], "equivalents": []}
+    )
     monkeypatch.chdir(tmp_path)
     backends = []
 
@@ -228,11 +231,13 @@ def test_cache_key_inputs(setup, monkeypatch, change):
     elif change == "reference":
         values["circuit"] = "regulator"
     elif change == "schemas":
-        monkeypatch.setattr(runner, "TOOLS", [])
+        monkeypatch.setattr(runner, "tools_for", lambda name: [])
     elif change == "reminder":
         monkeypatch.setattr(loop, "REMINDER", "changed")
     elif change == "limit":
         monkeypatch.setattr(loop, "TEXT_REPLY_LIMIT", 3)
+    elif change == "tool_set":
+        values[change] = "scope"
     elif change == "repeat":
         values[change] = 1
     elif change == "dut":
@@ -258,3 +263,43 @@ def test_identical_dut_does_not_share_truth(setup):
     rows = runner.run_eval(**args)
     assert [r.cached for r in rows] == [False, False]
     assert [(r.true_type, r.exact) for r in rows] == [("none", True), ("short", False)]
+
+
+@pytest.mark.parametrize("tool_set", ["scope", "full"])
+def test_new_tools_in_runner(setup, monkeypatch, tool_set):
+    from types import SimpleNamespace
+
+    args, _ = setup
+    monkeypatch.setattr(
+        runner,
+        "sim_bench",
+        lambda *a, **kw: Bench(
+            meter=SimpleNamespace(measure_voltage=lambda n: 2.5, measure_current=lambda e: 0.001),
+            scope=SimpleNamespace(capture_waveform=lambda **kw: [(0, 0), (0.01, 2.5)]),
+        ),
+    )
+
+    class Measuring(Backend):
+        def chat(self, messages, tools):
+            if not self.calls:
+                self.calls += 1
+                names = {tool["function"]["name"] for tool in tools}
+                assert "capture_waveform" in names
+                calls = [
+                    ToolCall("v", "measure_voltage", '{"node":"out"}'),
+                    ToolCall(
+                        "w", "capture_waveform", '{"node":"out","t_stop":0.01,"t_step":0.00001}'
+                    ),
+                ]
+                if tool_set == "full":
+                    calls.append(ToolCall("i", "measure_current", '{"element":"R1"}'))
+                return ChatResponse("", None, calls, 0, 0, 0, {})
+            return super().chat(messages, tools)
+
+    args.update(tool_set=tool_set, prompt_version="v2", backend_factory=Measuring)
+    rows = runner.run_eval(**args, limit=1)
+    row = rows[0]
+    assert (row.n_voltage, row.n_waveform, row.n_current) == (1, 1, int(tool_set == "full"))
+    assert row.measurements == 2 + int(tool_set == "full")
+    assert row.baseline_meas_tools == (7 if tool_set == "full" else 4)
+    assert row.correct_tool_aware is True

@@ -11,18 +11,19 @@ from importlib.resources import files
 from pathlib import Path
 
 from benchagent.agent import loop
-from benchagent.agent.tools import TOOLS
+from benchagent.agent.tools import tools_for
 from benchagent.agent.trace import utc_now
 from benchagent.circuits import load_circuit
 from benchagent.config import RunConfig
 from benchagent.eval.report import Row, rows_to_csv, summarize, summary_markdown
 from benchagent.eval.scenarios import load_scenario_ids, scenario_circuit
-from benchagent.eval.scoring import exact_match, score
+from benchagent.eval.scoring import exact_match, score, score_tool_aware
 from benchagent.eval.server_info import ollama_info
-from benchagent.instruments.sim import sim_bench
+from benchagent.eval.visibility import measurement_count, visibility
+from benchagent.instruments.sim import exposed_elements, sim_bench
 from benchagent.llm.base import LLMBackend
 
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 TEXT_TOOL_CALL = re.compile(
     r'"name"\s*:\s*"(get_netlist|measure_voltage|submit_diagnosis|measure_current|capture_waveform)"'
 )
@@ -63,7 +64,7 @@ def cache_key(
                 "prompt_version": prompt_version,
                 "prompt_sha256": prompt_sha,
                 "tool_set": tool_set,
-                "tool_schemas_sha256": _sha(_canonical(TOOLS)),
+                "tool_schemas_sha256": _sha(_canonical(tools_for(tool_set))),
                 "reminder": loop.REMINDER,
                 "text_reply_limit": loop.TEXT_REPLY_LIMIT,
                 "repeat": repeat,
@@ -98,8 +99,7 @@ def run_eval(
     *,
     subset_path: Path | None = None,
 ) -> list[Row]:
-    if tool_set != "dc":
-        raise ValueError(f"Unknown tool set: {tool_set}")
+    tools_for(tool_set)
     if repeat < 0 or (limit is not None and limit < 1):
         raise ValueError("repeat must be non-negative and limit must be positive")
     if not prompt_version.isalnum():
@@ -168,7 +168,10 @@ def run_eval(
                 if backend is None:
                     backend = backend_factory(config)
                 bench = sim_bench(
-                    dut.decode(), probe_nodes=circuit.probe_nodes, supply=circuit.supply
+                    dut.decode(),
+                    probe_nodes=circuit.probe_nodes,
+                    probe_elements=exposed_elements(circuit.netlist),
+                    supply=circuit.supply,
                 )
                 trace = loop.run_agent(
                     backend,
@@ -185,6 +188,7 @@ def run_eval(
                 if not checked_context:
                     context = server_info_fn(config, after_run=True).get("context_length")
                     checked_context = True
+                view = visibility(truth, dut.decode(), tool_set, cache_dir / "visibility")
                 totals = trace.totals
                 llm_s = sum(step.latency_s for step in trace.steps)
                 prediction = trace.diagnosis or {}
@@ -214,6 +218,12 @@ def run_eval(
                     context,
                     False,
                     trace.trace_path,
+                    n_voltage=totals["n_voltage"],
+                    n_waveform=totals["n_waveform"],
+                    n_current=totals["n_current"],
+                    correct_tool_aware=score_tool_aware(trace.diagnosis, truth, tool_set, **view),
+                    visible_with_tools=view["visible"],
+                    baseline_meas_tools=measurement_count(circuit, tool_set),
                 )
                 new_runs += 1
                 if row.status != "llm_error":

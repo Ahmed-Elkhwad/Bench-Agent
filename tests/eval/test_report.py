@@ -93,3 +93,53 @@ def test_compare_csvs(tmp_path):
     assert result["fixed"] == ["divider-001"]
     assert result["broke"] == ["divider-000"]
     assert result["a_mean_measurements"] == 1
+
+
+def test_tool_aware_metrics_and_paired_hidden_group():
+    rows = [
+        row(
+            "divider-000",
+            correct_tool_aware=True,
+            baseline_meas_tools=7,
+            n_voltage=1,
+            n_waveform=2,
+            n_current=3,
+            measurements=6,
+        ),
+        row(
+            "divider-001",
+            correct=True,
+            correct_tool_aware=False,
+            dc_visible=True,
+            baseline_meas_tools=7,
+            measurements=100,
+        ),
+    ]
+    summary = summarize(rows)
+    overall = summary["groups"]["Overall"]
+    assert overall["tool-aware acc."] == 0.5
+    assert overall["meas. ratio"] == 106 / 4
+    assert overall["tool-aware meas. ratio vs DC"] == 6 / 2
+    assert overall["meas. ratio vs tools"] == 6 / 7
+    assert overall["mean waveform"] == 1
+    assert summary["groups"]["Hidden under DC"]["n"] == 1
+    result = compare(
+        rows, [replace(r, correct_tool_aware=True) for r in rows], "correct_tool_aware"
+    )
+    assert result["b_only"] == 1
+    assert result["hidden_under_dc"]["both_right"] == 1
+
+
+def test_read_legacy_dc_csv(tmp_path):
+    import csv
+    import io
+
+    data = list(csv.reader(io.StringIO(rows_to_csv([row()]))))
+    path = tmp_path / "old.csv"
+    with path.open("w", newline="") as handle:
+        csv.writer(handle).writerows(record[:25] for record in data)
+    parsed = read_rows(path)[0]
+    assert parsed.correct_tool_aware == parsed.correct
+    assert parsed.baseline_meas_tools == parsed.baseline_measurements
+    assert parsed.n_voltage == parsed.measurements
+    assert parsed.n_waveform == parsed.n_current == 0

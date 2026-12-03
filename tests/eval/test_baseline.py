@@ -127,3 +127,23 @@ def test_candidate_normalization_and_near_zero_floor(monkeypatch):
         lambda name: ((first, {"in": 5.0, "out": 0.0}), (second, {"in": 5.0, "out": 0.04})),
     )
     assert baseline.diagnose("divider", "opaque DUT")["component"] == "R1"
+
+
+@pytest.mark.parametrize("tool_set", ["scope", "full"])
+def test_tool_baseline_current_normalization_and_measurements(monkeypatch, tool_set):
+    from benchagent.eval import visibility
+
+    first = Fault("open", "R1", {})
+    second = Fault("short", "R2", {})
+    # Scaling by a 1 µA floor makes the smaller absolute current discrepancy win.
+    measured = {"v:out": 1, "i:r1": 0.1e-6}
+    monkeypatch.setattr(visibility, "observe", lambda *a: measured)
+    monkeypatch.setattr(visibility, "reference", lambda *a: {"v:out": 0, "i:r1": 0})
+    monkeypatch.setattr(
+        visibility,
+        "dictionary",
+        lambda *a: ((first, {"v:out": 1, "i:r1": 0}), (second, {"v:out": 1, "i:r1": 0.4e-6})),
+    )
+    prediction = baseline.diagnose("divider", "dut", tool_set)
+    assert prediction["component"] == "R1"
+    assert prediction["measurements"] == (7 if tool_set == "full" else 4)

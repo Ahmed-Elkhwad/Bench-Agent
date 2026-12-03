@@ -117,11 +117,13 @@ def test_baseline_cli_csv_and_summary(tmp_path, monkeypatch, capsys):
         json.dumps({"fault": {"type": "none", "component": "", "detail": {}}, "dc_visible": False})
     )
 
-    def diagnose(name, netlist):
+    def diagnose(name, netlist, tools):
+        assert tools == "dc"
         assert name == "divider" and netlist == "opaque DUT"
         return {"fault_type": "none", "component": "", "measurements": 2}
 
     monkeypatch.setattr(cli, "diagnose", diagnose)
+    monkeypatch.setattr(cli, "visibility", lambda *a: {"visible": False, "equivalents": []})
     out = tmp_path / "results"
     assert cli.main(["baseline", "--scenarios", str(scenarios), "--out", str(out)]) == 0
     with (out / "baseline.csv").open() as handle:
