@@ -155,7 +155,26 @@ Why · alternatives rejected · what would make us revisit.
   off for 8b = `"reasoning_effort": "none"` (top-level `"think": false` is ignored by Ollama's `/v1` endpoint). Week 2
   Part 7 and the Part 1 re-check ran the thinking-2507 model too; their conclusions stand. Rejected: dropping B3 (the
   fastest candidate would go untested).
-  Outcome: _fill in after Task B_.
+  Outcome (2026-12-03): owner ran all 5 arms on `scenarios/dev-v1.txt` (`docs/results/week3/dev-*`). Winner:
+  **`qwen3:4b-instruct` (B3)**.
+  - Noise floor: the 8b-think repeat (`dev-8b-think-r1`) flipped 0/15 scenarios vs the first run (identical
+    correct/incorrect pattern; only wall time drifted) — 8b-think's exact acc. 3/15 is a solid baseline, not noise.
+  - Qualifiers (tool-call rate ≥ 14/15, exact acc. no more than 2 scenarios below baseline): `4b-think` (exact
+    5/15, tool-call 15/15, but 1 llm_error on `regulator-004` after a single ~1108s call — near the 600s timeout,
+    fragile); `4b-instruct` (exact 3/15, tool-call 15/15, 0 errors); `8b-nothink` (exact 2/15, tool-call 15/15,
+    0 errors — passes the gate but only by 1 scenario).
+  - Speed (completion tokens ÷ D-004 tok/s, so thermal throttling on later arms doesn't skew it): 4b-instruct
+    ≈12.5 s, 8b-nothink ≈10.5 s (tied within noise); 4b-think ≈216 s, 8b-think ≈526 s (an order of magnitude slower).
+  - Tie-break (4b-instruct vs 8b-nothink): 4b-instruct wins on every other axis — scored acc. 0.533 vs 0.4, exact
+    acc. 0.2 vs 0.133, meas. ratio 0.78 (fewer measurements than the baseline) vs **1.75** (8b-nothink takes *more*
+    measurements than the dumb fault-dictionary baseline — disabling thinking made 8b less efficient, not just
+    less chatty).
+  - Decision: `qwen3:4b-instruct` becomes the fast iteration model; `qwen3:8b` (thinking on) stays the quality
+    reference for Task C's full-60 runs. `8b-nothink` and `4b-think` are not carried forward — nothink regresses
+    measurement efficiency below baseline, and 4b-think's accuracy is attractive but the near-timeout error needs
+    more timeout headroom before it can be trusted, not a tool-set/prompt change.
+  - Revisit if: Task C's full-60 run on 4b-instruct disagrees with this 15-scenario read, or a second llm_error
+    shows up on 4b-think elsewhere (would argue for raising its timeout rather than discarding the arm).
 - Deferred to Week 4 planning (pick at most two; suite growth first): growing the suite (new generator_version), a
   second reminder or other loop/prompt changes for 4b, the `/no_think` prompt suffix, hosted free-tier models,
   supply-current readback as its own tool. Cut from Week 4: the planned "stronger reminder" tweak, unless Task B still

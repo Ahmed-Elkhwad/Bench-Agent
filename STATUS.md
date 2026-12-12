@@ -2,8 +2,21 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 3 in progress (Part 1 done; Task B code merged; owner runs the 5 dev arms (guide Part 3)).
-**Last updated:** 2026-12-01 (Week 3 Task B code merged, PR #13)
+**Current phase:** Week 3 in progress (Task B done, winner picked; Task C next — tool sets + full-60 overnight run).
+**Last updated:** 2026-12-12 (winter break: no lab access; replan + resume bullets proposed, awaiting owner's pick)
+
+## Winter break (2026-12-12 → back on campus, ~early Jan 2027) — PROPOSED, not yet accepted
+- No lab instruments until return. Owner is applying to summer internships and wants the project on the resume.
+- Proposed order (sim-only work first): (1) finish Week 3 (C0–C2 overnight + results README); (2) Week 4 agent
+  improvements → the headline before/after number; (3) pull Week 6 MCP server + frontier comparison (sim) forward;
+  (4) Week 5 prep without hardware: hand-written safety tests + safety layer against a fake instrument, VisaBackend
+  against `pyvisa-sim` (new deps need a reason in the PR); (5) pull Week 8 polish forward: public README, diagram,
+  one results plot, CI badge, decide public vs private repo. Real instruments + physical boards move to January.
+- Resume rule: claim only what exists today (sim, eval harness, baseline, local models). No "real instruments",
+  "safety layer" or accuracy headline until built/measured.
+- 2026-12-12: owner is pausing the C0–C2 overnight runs for a few days and adding the project to the resume now
+  (4-bullet entry drafted in chat, all claims true as of today). Update the resume after Week 4's before/after number.
+- Housekeeping: `docs/results/week3/dev-*` + STATUS.md + decisions.md edits are **uncommitted** — commit first.
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -128,7 +141,7 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       wrong `exact`) on full-60 runs. Regression test added.
       Minor, left as-is: `--limit` exits 1 (incomplete selection; literal spec reading); a model missing from
       `/api/tags` gives `digest = None` silently instead of an error; header prints `context_length: [16384]` as a list.
-- [~] Codex Task B: `think` flag + 8b no-think preset; owner runs 5 dev arms (incl. 8b repeat = noise floor); fill
+- [x] Codex Task B: `think` flag + 8b no-think preset; owner runs 5 dev arms (incl. 8b repeat = noise floor); fill
       D-015 outcome + results. First attempt (2026-11-19) correctly stopped: neither field disabled thinking on
       `qwen3:4b`. Claude found why: local `qwen3:4b` = Qwen3-4B-Thinking-2507 (thinking-only); on 8b,
       `"reasoning_effort": "none"` works (423 → 4 tokens), `"think": false` is ignored. Owner chose B3 =
@@ -136,9 +149,36 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       Code merged PR #13, 2026-12-01. Reviewed by Claude: 237 passed, 1 deselected; ruff clean; CI green; no safety/
       scenario/dep changes. `think` false/true → `reasoning_effort` none/medium; None sends nothing. Note: `think` is a
       new `RunConfig` field, so every cache key changed (only the Task A smoke entry was cached); any future config field
-      does the same. **Next: owner runs the 5 arms (guide Part 3), then Claude picks the winner.**
-- [ ] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
-      `baseline --tools scope|full`; owner runs C0–C2 on all 60 overnight.
+      does the same.
+      **Owner ran the 5 dev-v1 arms 2026-12-03** (`docs/results/week3/dev-{8b-think,8b-think-r1,4b-think,4b-instruct,
+      8b-nothink}/`). Claude picked the winner (full reasoning in D-015 outcome):
+      | Arm | scored acc. | exact acc. | meas. ratio | tool-call rate | errors | speed (tok ÷ D-004 tok/s) |
+      |---|---|---|---|---|---|---|
+      | 8b-think (baseline) | 0.667 | 0.2 (3/15) | 0.81 | 15/15 | 0 | ≈526 s |
+      | 8b-think-r1 (repeat) | 0.667 | 0.2 (3/15, same scenarios) | 0.81 | 15/15 | 0 | ≈526 s (noise floor: 0 flips) |
+      | 4b-think | n/a (diagnosed 14/15) | 0.333 (5/15, best) | — | 15/15 | 1 llm_error (regulator-004, ~1108s) | ≈216 s |
+      | **4b-instruct (winner)** | 0.533 | 0.2 (3/15) | **0.78** | 15/15 | 0 | **≈12.5 s** |
+      | 8b-nothink | 0.4 | 0.133 (2/15) | **1.75 (worse than baseline)** | 15/15 | 0 | ≈10.5 s |
+      Winner: **`qwen3:4b-instruct`**, tied-fastest with 8b-nothink but strictly more accurate and the only fast arm
+      with meas. ratio < 1. `4b-think` has the best exact acc. but is 17x slower and errored once near the timeout —
+      not trusted without more headroom. `qwen3:8b` (thinking on) stays the quality reference for Task C.
+- [x] Codex Task C: tool sets `dc`/`scope`/`full`, prompt v2, run-time visibility + equivalents, `score_tool_aware`,
+      `baseline --tools scope|full`. Merged PR #14 (cf9545b), 2026-12-03. Reviewed by Claude: 270 passed, 1
+      deselected; ruff clean; CI green; no safety/scenario/dep changes (`git log` since 2026-11-19 on those paths is
+      empty). Matches D-016 point-for-point: `dc`/`scope`/`full` = 3/4/5 tools; `run_agent`/`AgentTools` raise
+      `ValueError` for `scope`/`full` on a bench without `bench.scope`, before any LLM call; `capture_waveform`
+      resamples to 21 points (linear interpolation, `instruments/waveform.py`); `measure_current("X1")` now raises
+      `UnknownElementError` (X* excluded from `_probe_elements`, not the old "Current unavailable" `ValueError`);
+      `visibility.signatures_match` reuses `probes_match`'s directional 10 mV-or-1%/1 µA-or-1% tolerance; `--tools dc`
+      baseline reproduces the Week 2 CSV exactly except `wall_s` (verified live: `SAME`); `CACHE_VERSION` → 2;
+      `read_rows` back-fills new `Row` fields from legacy columns so old Task A/B CSVs still parse.
+      Visibility table (60 scenarios): DC exposes 48/60; scope and full both expose 55/60 (the same 7 faulty boards
+      become visible; the 5 healthy boards correctly stay non-visible). Scope baseline: 60/60 scored & tool-aware,
+      54/60 exact, mean 6.4 meas. Full baseline: 60/60 scored & tool-aware, 57/60 exact, mean 11.2 meas. (current
+      measurements add no newly-visible board in this window, but resolve more exact labels). Both in
+      `docs/results/week3/baseline-{scope,full}/`.
+      **Next: owner runs C0–C2 overnight** (`configs/ollama-qwen3-8b.toml`, prompt v2, tools dc/scope/full, all 60,
+      `caffeinate -i`, guide Part 4) — then Claude writes `docs/results/week3/README.md` and Part 5 wrap-up.
 - [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
 Deferred to Week 4: see D-015 "Deferred" list.
 
