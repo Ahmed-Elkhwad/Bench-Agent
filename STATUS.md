@@ -2,21 +2,27 @@
 
 > Claude: read this + docs/decisions.md at the start of every chat. Update it at the end.
 
-**Current phase:** Week 3 in progress (Task B done, winner picked; Task C next — tool sets + full-60 overnight run).
-**Last updated:** 2026-12-12 (winter break: no lab access; replan + resume bullets proposed, awaiting owner's pick)
+**Current phase:** Week 3 complete. Repo renamed to `Bench-Agent` and made public (2026-12-14). Week 4 planning next.
+**Last updated:** 2026-12-28 (Task C full-60 overnight runs done, README written, PR #16 merged)
 
-## Winter break (2026-12-12 → back on campus, ~early Jan 2027) — PROPOSED, not yet accepted
+## Winter break (2026-12-12 → back on campus, ~early Jan 2027)
 - No lab instruments until return. Owner is applying to summer internships and wants the project on the resume.
-- Proposed order (sim-only work first): (1) finish Week 3 (C0–C2 overnight + results README); (2) Week 4 agent
-  improvements → the headline before/after number; (3) pull Week 6 MCP server + frontier comparison (sim) forward;
-  (4) Week 5 prep without hardware: hand-written safety tests + safety layer against a fake instrument, VisaBackend
-  against `pyvisa-sim` (new deps need a reason in the PR); (5) pull Week 8 polish forward: public README, diagram,
-  one results plot, CI badge, decide public vs private repo. Real instruments + physical boards move to January.
+- Proposed order (sim-only work first): (1) ~~finish Week 3 (C0–C2 overnight + results README)~~ **done 2026-12-28**;
+  (2) Week 4 agent improvements → the headline before/after number; (3) pull Week 6 MCP server + frontier
+  comparison (sim) forward; (4) Week 5 prep without hardware: hand-written safety tests + safety layer against a
+  fake instrument, VisaBackend against `pyvisa-sim` (new deps need a reason in the PR); (5) pull Week 8 polish
+  forward: public README, diagram, one results plot, CI badge. Public-repo decision made early (below). Real
+  instruments + physical boards move to January.
 - Resume rule: claim only what exists today (sim, eval harness, baseline, local models). No "real instruments",
   "safety layer" or accuracy headline until built/measured.
-- 2026-12-12: owner is pausing the C0–C2 overnight runs for a few days and adding the project to the resume now
-  (4-bullet entry drafted in chat, all claims true as of today). Update the resume after Week 4's before/after number.
-- Housekeeping: `docs/results/week3/dev-*` + STATUS.md + decisions.md edits are **uncommitted** — commit first.
+- 2026-12-12: owner added the project to the resume (4-bullet entry, all claims true as of that date) and drafted
+  a "finished project" description with [X] placeholders — fill in only with measured results; until then the
+  resume uses the current version plus one "In progress" roadmap bullet. Update the resume after Week 4's
+  before/after number, and now also with the Task C full-60 headline (D-016 outcome / README above).
+- 2026-12-14: repo made public (`https://github.com/Ahmed-Elkhwad/Bench-Agent`, renamed from `benchagent` by
+  GitHub sometime after). Pre-publish audit (secrets, PII, hardcoded paths, license) found nothing blocking;
+  added an MIT `LICENSE` (was missing). Owner explicitly declined to scrub `Co-Authored-By: Claude` trailers or
+  rewrite git history — left as-is, no force-push, no history rewrite.
 
 ## Done
 - Repo skeleton created (folders, AGENTS.md, CLAUDE.md, decisions log, pyproject, CI, placeholder test).
@@ -177,10 +183,29 @@ tokens on step 1 vs a probable 4096 default; the success used 3.6k). Week 3 runs
       54/60 exact, mean 6.4 meas. Full baseline: 60/60 scored & tool-aware, 57/60 exact, mean 11.2 meas. (current
       measurements add no newly-visible board in this window, but resolve more exact labels). Both in
       `docs/results/week3/baseline-{scope,full}/`.
-      **Next: owner runs C0–C2 overnight** (`configs/ollama-qwen3-8b.toml`, prompt v2, tools dc/scope/full, all 60,
-      `caffeinate -i`, guide Part 4) — then Claude writes `docs/results/week3/README.md` and Part 5 wrap-up.
-- [ ] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons).
-Deferred to Week 4: see D-015 "Deferred" list.
+      **Owner ran C0–C2 overnight 2026-12-15 → 2026-12-28** (spread across the winter-break pause; `full60-8b-v2-
+      {dc,scope,full}/`, all context 16384, PR #16, 2f4b5d0). Headline: scored acc. 66.7%/48.3%/55.0%, tool-aware
+      acc. 66.7%/35.0%/43.3%, exact acc. 41.7%/26.7%/43.3% (dc/scope/full). `dc` beats `scope` on exact match but
+      not significantly (McNemar p=0.064); the tool-aware gap is significant (p=0.00031) but is mostly the
+      hidden-under-DC scoring bar correctly rising once scope/full reveal 7 previously-invisible faults (dc still
+      gets free `none` credit there; scope/full don't, and fail to correctly name any of the 7). `capture_waveform`
+      was essentially never called (4 times total across 120 scope/full runs); `measure_current` was used readily
+      (~1/run in `full`).
+      **Important caveat found by trace inspection, not just the paired stats:** pulled the full `divider-000`
+      trace (simplest scenario, 2 resistors, fully DC-visible, scope tool never invoked) across dc/scope — it
+      flipped correct→incorrect even though the only difference was one extra, uninformative voltage measurement.
+      Both traces show the model's chain-of-thought contradicting itself about basic open/short Ohm's-law
+      direction and landing on whichever guess it rambled into last. This means part of every swing above is
+      chain-of-thought instability on trivial reasoning, not a clean tool-set effect — and we have no noise-floor
+      repeat at this exact config (v2, full 60, scope/full) to separate the two; Task B's noise floor (0/15 flips)
+      was measured under v1/dc only and doesn't transfer. Full writeup, both baselines, and the per-scenario
+      visibility table are in `docs/results/week3/README.md`.
+- [x] Claude: `docs/results/week3/README.md` from the CSVs (paired comparisons, hidden-under-DC explanation,
+      measurement cost vs both baselines, the divider-000 trace finding, and Week 4 recommendations). PR #16.
+Deferred to Week 4: see D-015 "Deferred" list. Recommended first Week 4 items (from the README): a `--repeat 1`
+noise-floor run on `scope` before trusting the tool-set deltas further; pull the frontier-model comparison forward
+to separate "qwen3:8b's reasoning ceiling" from "a real tool-set effect"; look at `led_driver`'s reasoning-loop
+no_diagnosis failures (pre-existing, not caused by Task C's tools).
 
 - Workflow per task: Codex on a branch → `gh pr create` → Claude reviews diff in a new chat → merge.
 - Chat hygiene: Day 1 chat closed. Start a fresh "Week 1" chat for PR reviews.
